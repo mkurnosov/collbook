@@ -481,6 +481,12 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_операция_scatter">3.13. Операция Scatter</a></li>
 </ul>
 </li>
+<li><a href="#ch:ch_gather">4. Широковещательный прием Gather</a>
+<ul class="sectlevel2">
+<li><a href="#_алгоритм_плоского_дерева">4.1. Алгоритм плоского дерева</a></li>
+<li><a href="#_алгоритм_биномиального_дерева">4.2. Алгоритм биномиального дерева</a></li>
+</ul>
+</li>
 <li><a href="#_приложение">Appendix A: Приложение</a>
 <ul class="sectlevel2">
 <li><a href="#sec:rounding">A.1. Функции округления и операций с битами</a></li>
@@ -2459,6 +2465,145 @@ end algorithm</code></pre>
 </div>
 </div>
 <div class="sect1">
+<h2 id="ch:ch_gather"><a class="anchor" href="#ch:ch_gather"></a>4. Широковещательный прием Gather</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>В операции Gather каждый процесс передает корню \(root\) сообщение из буфера отправки \(sbuf\), содержащего \(scount\) элементов типа \(stype\). Корневой процесс \(root\) принимает \(rcount\) элементов типа \(rtype\) от каждого процесса коммуникатора \(comm\) в буфер \(rbuf\). Буфер \(rbuf\) должен вмешать сообщения всех процессов – \(p \cdot rcount\) элементов типа \(rtype\):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">MPI_Gather(sbuf, scount, stype, rbuf, rcount, rtype, root, comm)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Стандарт MPI определяет операцию Gatherv c нерегулярными размерами сообщений – каждый процесс может передавать разное число \(scount\) элементов. Корневому процессу известны размеры всех сообщений, которые указываются в массиве \(rcounts[p\)]:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">MPI_Gatherv(sbuf, scount, stype, rbuf, rcounts[p], displs[p], rtype, root, comm)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Для реализации операций Gather в основном применяются два алгоритма – биномиальное дерево и линейный алгоритм (плоское дерево).</p>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_плоского_дерева"><a class="anchor" href="#_алгоритм_плоского_дерева"></a>4.1. Алгоритм плоского дерева</h3>
+<div class="paragraph">
+<p>В алгоритме <em>плоского дерева</em> (linear tree, flat tree) корневой процесс последовательно принимает сообщения от всех процессов \(0, 1, \ldots, p-1\). Сообщение из своего буфера отправки \(sbuf\) он копирует в позицию \(root\) буфер приема \(rbuf\). Наибольшим временем выполнения характеризуется корневой процесс. Очевидно, что время выполнения линейно зависит от числа процессов \(p\) и размер сообщения \(m = scount \cdot sizeof(stype)\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{{Linear}} = (p - 1)(\alpha + m\beta) + m\lambda.\]
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm GatherLinear(sbuf, scount, stype, rbuf, rcount, rtype, root, comm)
+  if rank != root then
+    Send(sbuf, scount, stype, root)
+  else
+    for (i = 0; i &lt; p; i++)
+      if i != root then
+        Recv(rbuf + i * rcount * sizeof(rtype), rcount, rtype, i)
+      else
+        // Копирование из sbuf в rbuf
+        Copy(sbuf, scount, stype, rbuf + root * rcount * sizeof(rtype),
+             rcount, rtype)
+      end if
+  end if
+end algorithm</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_биномиального_дерева"><a class="anchor" href="#_алгоритм_биномиального_дерева"></a>4.2. Алгоритм биномиального дерева</h3>
+<div class="paragraph">
+<p>Как следует из названия в этом алгоритме процессы выстраиваются в <em>биномиальное дерево</em> (binomial tree), корнем которого является процесс \(root\). Дерево растет вправо, чтобы совместить выполнение операций Send/Recv в поддеревьях. Структура дерева аналогична биномиальному дереву для операции корневой редукции (см. раздел. link:<a href="#reduce_bmtree_commutative">[reduce_bmtree_commutative]</a>). За исключением того, что в операции Gather процесс передает родителю не одно сообщение, а блок – сообщения всех потомков. Кроме этого внутренним узлам и листьям не доступна информация о типе сообщения корня, параметры \(rcount\) и \(rtype\)). Основное время выполнения алгоритма приходится на корневой процесс. Листовые узлы передают своё сообщение родителю и сразу выходят из операции. Если корнем является процесс отличный от 0, то процессы вводят новую нумерацию – циклически смещенную на значение \(root\): \(srank = (rank - root + p) \mathbin{\%} p\). Это упрощает вычисление положения процесса в биномиальном дереве.</p>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:gather_bmtree_">рис. 4.1</a> приведены примеры биномиальных деревьев для \(p=9\) с корнями в процессах 0 и 8. Во втором случае, \(root = 8\), корень формирует результат во временном буфере, положения блоков не соответствует исходной нумерации процессов. Поэтому на последнем шаге необходимо переставить два интервала элементов для установления канонического порядка в \(rbuf\).</p>
+</div>
+<div id="fig:gather_bmtree_" class="imageblock text-center">
+<div class="content">
+<img src="figures/gather-bmtree.svg" alt="gather bmtree" width="18%">
+</div>
+<div class="title">Рис. 4.1.а. Биномиальное дерево операции Gather: \(p=9\), на ребрах показаны интервалы передаваемых элементов: \(root=0\) (сверху показано расположение блоков во временном буфере корня).</div>
+</div>
+<div id="fig:gather_bmtree_" class="imageblock text-center">
+<div class="content">
+<img src="figures/gather-bmtree-root-8.svg" alt="gather bmtree root 8" width="18%">
+</div>
+<div class="title">Рис. 4.1.б. Биномиальное дерево операции Gather: \(p=9\), на ребрах показаны интервалы передаваемых элементов: \(root=8\).</div>
+</div>
+<div class="paragraph">
+<p>Ниже приведен псевдокод алгоритма. На первом шаге выполняется создание временного буфера \(tmpbuf\). Очевидно, что для внутреннего узла достаточно выделять буфер, вмещающий количество блоков не превосходящее число потомков узла. Мы для простоты выделяем буфер для \(p\) блоков. В переменной \(count\) формируется количество элементов во временном буфере. Корень и внутренние узлы выполняют не более \(log_2p\) операций приема сообщений, после чего внутренние узлы передают результат родителю.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm GatherBinomial(sbuf, scount, stype, rbuf, rcount, rtype, root, comm)
+  srank = (rank - root + p) % p
+  if rank = root then
+    if root = 0 then
+      tmpbuf = rbuf
+    else
+      tmpbuf = AllocMem(p * rcount * sizeof(rtype))
+    end if
+    // Копирование в tmpbuf
+    Copy(sbuf, scount, stype, tmpbuf, rcount, rtype)
+    count = rcount
+  else if srank % 2 = 0 then
+    // Внутренний узел
+    tmpbuf = AllocMem(p * scount * sizeof(stype))
+    count = scount
+    rcount = scount
+    rtype = stype
+  else
+    // Листья
+    tmpbuf = sbuf
+    count = scount
+  end if
+  for (mask = 1; mask &lt; p; mask = mask * 2)
+    if srank and mask = 0 then     // Корень и внутренние узлы принимают сообщения
+      schild = srank or mask
+      if schild &lt; p then
+        blocks = schild - srank
+        if blocks &gt; p - schild then blocks = p - schild
+        child = (schild + root) % p
+        Recv(tmpbuf + count * sizeof(rtype), rcount * p - count, rtype, child)
+        count = count + blocks
+      end if
+    else                           // Внутренние узлы и листья передают родителю
+      sparent = srank xor mask
+      parent = (srank + root) % p
+      Send(tmpbuf, count, stype, parent)
+    end if
+  end for
+  if rank = root and root != 0 then
+    // Перестановка блоков в rbuf в каноническом порядке
+    Copy(tmpbuf, rbuf + root * rcount * sizeof(rtype), (p - root) * rcount)
+    Copy(tmpbuf + (p - root) * rcount * sizeof(rtype), rbuf, root * rcount)
+  end if
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Оценим время выполнения алгоритма для случая числа процессов равного степени двойки. Обобщение на произвольное значение \(p\) не представляет сложности. Наибольшим временем характеризуется корневой процесс. Он выполняет \(\log_2 p\) операций Recv для сообщений с числом блоков \(1, 2, 4, \ldots, 2^{\log_2(p) - 1}\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{{Binomial}} = \log_2(p)\alpha + (1 + 2 + 4 + \ldots + 2^{log_2(p)-1})m\beta = \log_2(p)\alpha + (p-1)m\beta,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(m = scount \cdot sizeof(stype)\).</p>
+</div>
+<div class="paragraph">
+<p>Если корнем выбран процесс \(root &gt; 0\), то в конце алгоритмы возникают дополнительные накладные расходы на перестановку \(p\) блоков в \(rbuf\): \(mp\lambda\).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_приложение"><a class="anchor" href="#_приложение"></a>Appendix A: Приложение</h2>
 <div class="sectionbody">
 <div class="sect2">
@@ -3089,7 +3234,7 @@ end algorithm</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-10-15 15:29:01 +0700
+Last updated 2026-10-19 17:25:47 +0700
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
