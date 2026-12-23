@@ -14,6 +14,7 @@
 :imagesdir: figures
 :figure-caption: Рис.
 :figure-caption!:
+:table-caption!:
 :stem: latexmath
 :source-highlighter: highlight.js
 :highlightjs-theme: github
@@ -24,8 +25,8 @@ include::ch_intro.adoc[]
 include::ch_intro_mpi.adoc[]
 include::ch_bcast.adoc[]
 include::ch_gather.adoc[]
-//include::ch_allgather.adoc[]
-//include::ch_reduce.adoc[]
+include::ch_allgather.adoc[]
+include::ch_reduce.adoc[]
 //include::ch_allreduce.adoc[]
 //include::ch_alltoall.adoc[]
 //include::ch_barrier.adoc[]

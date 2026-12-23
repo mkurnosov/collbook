@@ -1,0 +1,687 @@
+[[ch:ch_allgather]]
+== Операция Allgather
+
+Операция Allgather относится к классу операций "каждый-всем" (all-to-all broadcast), процесс передает свое сообщение всем процессам и принимает сообщения от каждого. Ниже приведены прототипы для операций Allgather и Allgatherv:
+
+[source,c]
+----
+MPI_Allgather(sbuf, scount, stype, rbuf, rcount, rtype, comm)
+MPI_Allgatherv(sbuf, scount, stype, rbuf, rcounts[p], displs[p], rtype, comm)
+----
+
+В Allgather каждый из latexmath:[p] процессов коммуникатора передает в функцию адрес буфера отправки latexmath:[sbuf], содержащий latexmath:[scount] элементов типа latexmath:[stype], а также адрес буфера latexmath:[rbuf] для приёма latexmath:[p] блоков из latexmath:[rcount] элементов типа latexmath:[rtype]. В результате операции буфер latexmath:[rbuf] в каждом процессе должен содержать latexmath:[p] блоков в каноническом порядке: блок процесса 0, блок процесса 1, ..., блок процесса latexmath:[p - 1]. Отметим, что Allgather может быть реализована через обращение к операции Gather c последующей рассылкой результата функцией Bcast.
+
+В операции Allgatherv процессы могут передавать сообщения различных размеров. Длины принимаемых сообщений указываются в массиве latexmath:[rcounts[p]], а смещения блоков в массиве latexmath:[displs[p]].
+
+Для алгоритмов операции Allgather нижняя граница времени выполнения есть:
+
+[latexmath]
+++++
+t_{{Allgather}} \ge \min\{\log_k(p)\alpha, (p-1)m\beta\}.
+++++
+Это следует из того, что каждый процесс должен принять latexmath:[(p-1)] сообщений длины latexmath:[m] в свой буфер приёма. Рассмотрим основные алгоритмы операции Allgather.
+
+=== Алгоритм рекурсивного удваивания
+
+Алгоритм _рекурсивного удваивания_ (recursive doubling) работает только для числа процессов равного степени двойки. Известна адаптация алгоритма для произвольного числа процессов  <<bib-rajeev2005-coll-mpich,[26]>> , она будет рассмотрена ниже. На первом шаге каждый процесс latexmath:[rank] копирует содержимое буфера отправки latexmath:[sbuf] в блок latexmath:[rank] буфера приема latexmath:[rbuf]. Блок – это latexmath:[rcount] элементов типа latexmath:[rtype]. Далее в цикле процессы выполняют latexmath:[\log_2p] попарных обменов блоками, которые они содержат в буфере приема. На итерации latexmath:[i = 0, 1, \ldots, \log_2p - 1] процесс latexmath:[rank] передает и принимает latexmath:[2^i] блоков от процесса latexmath:[peer]:
+
+[latexmath]
+++++
+peer = rank~\mathbin{\text{xor}}~2^i, \quad i = 0, 1, \ldots, \log_2p - 1.
+++++
+Процесс передает все ранее принятые блоки. Для этого в переменной latexmath:[sblock \in \{0, 1, \ldots p -1\}] поддерживается номер блока, начиная с которого процесс содержит данные. Если номер процесса latexmath:[peer] больше номера текущего процесс latexmath:[rank], то он содержит блоки от процессов с большими номерами и его блоки следует сохранить в latexmath:[rbuf] начиная с позиции latexmath:[sblock + 2^i]. Если прием выполняется от процесса с меньшим номером, то сохранение выполняется начиная с блока latexmath:[sblock - 2^i]. Нетрудно заметить, что номер блока, начиная с которого следует сохранять принимаемые данные, можно вычислить путем сброса в значении latexmath:[peer] младших latexmath:[i] бит. Аналогично вычисляется номер блока для отправки – сброс latexmath:[i] младших бит в latexmath:[rank]. На <<fig:allgather_rdbl_p8,рис. 4.1>> показаны шаги алгоритма для latexmath:[p=8]. Ниже приведен псевдокод алгоритма. В начале алгоритма выполняется проверка – если данные для отправки не находятся в буфере приёма (`+sbuf != MPI_IN_PLACE+`), то выполняется их копирование из latexmath:[sbuf] в latexmath:[rbuf]. В основном цикле обменов операция latexmath:[SendRecv] выполняет блокирующую передачу и прием сообщения.
+
+[.text-center]
+.Рис. 5.1. Шаги алгоритма рекурсивного удваивания для latexmath:[p = 8] процессов.
+[[fig:allgather_rdbl_p8]]
+image::allgather_rdbl_p8.svg[width=60%]
+
+[source,c]
+----
+algorithm AllgatherRecDoubling(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  sblock = rank
+  for (dist = 1; dist < size; dist = dist * 2)
+    peer = rank xor dist
+    sendp = rbuf + sblock * rcount * sizeof(rtype)
+    if rank < peer then
+      recvp = rbuf + (sblock + dist) * rcount * sizeof(rtype)
+    else
+      recvp = rbuf + (sblock - dist) * rcount * sizeof(rtype)
+      sblock = sblock - dist
+    end if
+    // Передача и прием dist * rcount элементов от процесса peer
+    SendRecv(sendp, dist * rcount, rtype, peer, recvp, dist * rcount, rtype, peer)
+  end for
+end algorithm
+----
+
+Количество коммуникационных операций в каждом процессе логарифмически зависит от числа процессов latexmath:[p]. На каждой итерации цикла модуль разности между номерами взаимодействующих процессов и размер latexmath:[m] сообщения удваиваются. Время выполнения алгоритма
+
+[latexmath]
+++++
+t = m\lambda + \log_2(p)\alpha + (p-1)m\beta,
+++++
+где latexmath:[m\lambda] – время копирования сообщения в буфер приема, а два последних слагаемых – это время выполнения latexmath:[\log_2p] операций SendRecv:
+
+[latexmath]
+++++
+(\alpha+m\beta) + (\alpha+2m\beta) + \ldots + (\alpha+2^{\log_2(p) - 1}m\beta) =
+ \log_2(p)\alpha + (p-1)m\beta.
+++++
+Отметим, что в полученной оценке предполагается, что каналы связи дуплексные – в операции SendRecv передача и прием выполняются одновременно. Алгоритм не создает дополнительных буферов, его сложность по памяти latexmath:[O(1)].
+
+Разберем структуру обменов. Все процессы логически образуют гиперкуб размерности latexmath:[m = \log_2 p] (<<fig:allgather_rdbl_mcubes,рис. 5.2>>). Номер вершины (процесса) – это latexmath:[m]-битное число. Младший разряд 0 в номере процесса соответствует его координате в latexmath:[m]-мерном пространстве по измерению 0, разряд 1 – координате по измерению 1, latexmath:[\ldots], старший разряд latexmath:[m-1] соответствует координате по измерения latexmath:[\log_2 p - 1]. Например, процесс latexmath:[6=110_2] имеет в 3D-кубе координаты latexmath:[(x=0,y=1,z=1)].
+
+[.text-center]
+.Рис. 5.2. Гиперкубы размерностей 1, 2 и 3.
+[[fig:allgather_rdbl_mcubes]]
+image::allgather_rdbl_cubes_p8.svg[width=60%]
+
+Ребро гиперкуба соединяет пару вершин, номера которых отличаются в одном двоичном разряде. Альтернативная формулировка – расстояние Хэмминга между номерами вершин в двоичном представлении равно единице.
+
+На первой итерации алгоритма обмен выполняется между всеми процессами по ребрам вдоль измерения 0. Для примера на <<fig:allgather_rdbl_mcubes,рис. 5.2>> это обмены по горизонтальным ребрам. На второй итерации обмены выполняются вдоль измерения 1 (вертикальные ребра) и на заключительной итерации по ребрам вдоль измерения latexmath:[\log_2 p - 1] (диагональные ребра). Для получения номера соседнего процесса latexmath:[peer] вдоль размерности latexmath:[i = 0, 1, \ldots, \log_2 p - 1] необходимо переключить в номере текущего процесса latexmath:[rank] бит latexmath:[i] на противоположный. Один из возможных способов – использовать поразрядную операцию xor:
+
+[latexmath]
+++++
+peer = rank ~\mathbin{\text{xor}}~ 2^i.
+++++
+Важно отметить, что описанный порядок взаимодействия процессов, на расстоянии latexmath:[1, 2, 4, \ldots, 2^{\log_2 p}], гарантирует, что процессы передают и принимают смежные блоки с последовательным расположением в памяти, что исключает необходимость их перестановки в буфере приёма latexmath:[rbuf]. Например, если организовать взаимодействия процессов в обратном порядке, на расстоянии latexmath:[2^{\log_2(p) - 1}, \ldots, 4, 2, 1], то процесс 0 получит блоки в следующем порядке: блок 4 от процесса 4, блоки 2, 6 от процесса 2, блоки 1, 5, 3 и 7 от процесса 1. Для удовлетворения семантике операции Allgather потребуется перестановка блоков в каноническом порядке: блок процесса 0, блок процесса 1, latexmath:[\ldots], блок процесса latexmath:[p-1].
+
+=== Обобщенный алгоритм рекурсивного удваивания
+
+Рассмотрим обобщение алгоритма рекурсивного удваивания, в котором расстояние между процессами и количество передаваемых блоков увеличивается на каждой итерации в latexmath:[k] раз, растет как показательная функция с основанием latexmath:[k] (radix, factor):
+
+[latexmath]
+++++
+2 \le k \le p.
+++++
+Алгоритм работает только при числе процессов равном степени latexmath:[k]. Номера процессов трактуются как числа, записанные в системе счисления с основанием latexmath:[k]. Следовательно, в каждом разряде номера процесса может стоять цифра из множества latexmath:[\{0, 1, \ldots, k - 1\}]. На шаге latexmath:[i \in \{0, 1, \ldots, k-1\}] процесс latexmath:[rank] обменивается с процессами, номера которых образуются поочередной сменой latexmath:[k - 1] цифр в разряде latexmath:[i] номера процесса latexmath:[rank]. Например, при latexmath:[k = 3] и latexmath:[p = 27] процесс 7 имеет в троичной системе счисления номер latexmath:[21_3 = 2\cdot 3^1 + 1\cdot 3^0]. На шаге latexmath:[i = 0] процесс обменивается одним блоком с процессами latexmath:[6 = 2\cdot 3^1 + 0\cdot 3^0] и latexmath:[8 = 2\cdot 3^1 + 2\cdot 3^0] (перебираются цифры разряда 0). На второй итерации обмен выполняется с процессами 1 и 4 (перебираются цифры разряда 1), на итерации latexmath:[i=2] обмен выполняется с процессами latexmath:[16 = 1\cdot 3^2 + 2\cdot 3^1 + 1\cdot 3^0] и latexmath:[25 = 2\cdot 3^2 + 2\cdot 3^1 + 1\cdot 3^0] (перебираются цифры разряда 2).
+
+Изменение разряда latexmath:[i] в номере процесса latexmath:[rank] можно реализовать путем выделения из latexmath:[rank] части latexmath:[u], образованной разрядами больше latexmath:[i], и части latexmath:[l] из разрядов меньше latexmath:[i]:
+
+[latexmath]
+++++
+u = \left\lfloor \frac{rank}{k^{i+1}}\right\rfloor k^{i+1}, \quad l = k^i \bmod k.
+++++
+Тогда номер процесса latexmath:[peer \neq rank] для обмена блоками на шаге latexmath:[i]:
+
+[latexmath]
+++++
+peer = u + r\cdot k^i + l, \quad r = 0, 1, \ldots, k-1.
+++++
+Ниже приведен псевдокод алгоритма. На итерации latexmath:[i] процесс latexmath:[rank] выполняет latexmath:[2(k-1)] коммуникационных операций – принимает и передает все ранее принятые блоки.
+
+[source,c]
+----
+algorithm AllgatherRecKing(sbuf, scount, stype, rbuf, rcount, rtype, k)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  sblock = rank
+  for (dist = 1; dist < size; dist = dist * k)
+    peer_upper_digits = floor(rank / (dist * k)) * (dist * k)
+    peer_lower_digits = rank % dist
+    for (r = 0; r < k; r++)
+      peer = peer_upper_digits + r * dist + peer_lower_digits
+      if peer = rank then continue
+      sendp = rbuf + sblock * rcount * sizeof(rtype)
+      if rank < peer then
+        recvp = rbuf + (sblock + dist) * rcount * sizeof(rtype)
+      else
+        recvp = rbuf + (sblock - dist) * rcount * sizeof(rtype)
+        sblock = sblock - dist
+      end if
+      SendRecv(sendp, dist * rcount, rtype, peer,
+               recvp, dist * rcount, rtype, peer)
+    end for
+  end for
+end algorithm
+----
+
+Время выполнения алгоритма
+
+[latexmath]
+++++
+t = m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta,
+++++
+где latexmath:[m\lambda] – время копирования сообщения в буфер приема, два последних слагаемых – это время выполнения latexmath:[\log_2p] операций SendRecv:
+
+[latexmath]
+++++
+(\alpha+(k-1)m\beta) + (\alpha+(k-1)km\beta) + \ldots + (\alpha+(k-1)k^{\log_k(p) - 1}m\beta).
+++++
+Сложность по памяти latexmath:[O(1)].
+
+По сравнению с алгоритмом рекурсивного удваивания обобщенный алгоритм при latexmath:[k > 2] выполняет меньше операций SendRecv, но для сообщений большего размера. В то же время передача большого блока может повлечь за собой дополнительные накладные расход – переключение на другой протокол обмена (рандеву), разбиение сообщения на большее число пакетов (кадров) канального уровня коммуникационной сети.
+
+=== Алгоритм рекурсивного удваивания для произвольного числа процессов
+
+Рассмотрим версию алгоритма для произвольного числа процессов  <<bib-rajeev2005-coll-mpich,[26]>> . Ключевая идея – на каждой итерации цикла обменов определять процессы, которым не хватает пары для взаимодействий и передавать им недостающие данные.
+
+Опишем свойства гиперкубов, которые понадобятся нам для изложения шагов алгоритма. Гиперкуб размерности latexmath:[m] состоит из latexmath:[2m] гиперкубов размерности latexmath:[m - 1], гиперкуб размерности latexmath:[m - 2] состоит из гиперкубов размерности latexmath:[m - 3] и т. д., отдельные вершины – это гиперкубы размерности 0 (0-кубы). На рис. <<fig:allgather_rdbl_mcubes,1.2>> 3-куб состоит из шести 2-кубов (плоскостей), 2-кубы состоят из четырех 1-кубов (прямых), 1D-куб образован двумя узлами.
+
+В рассматриваемом алгоритме на шаге latexmath:[i = 0, 1, \ldots, \log_2p - 1] обмен выполняется между парами процессов всех latexmath:[i]-кубов по ребрам вдоль измерения latexmath:[i]. _Корнем_ (root) гиперкуба размерности latexmath:[m] будем называть процесс, в котором сброшены младшие latexmath:[m] бит.
+
+[latexmath]
+++++
+root = \lfloor rank / m \rfloor  m.
+++++
+Другой способ вычисления корня latexmath:[m]-куба для процесса latexmath:[rank] – это применение операций поразрядного сдвига:
+
+[latexmath]
+++++
+root = (rank >> m) << m.
+++++
+На шаге latexmath:[i] процесс принимает сообщение начиная с блока `+sblock+` и передаёт начиная с `+rblock+`:
+
+[latexmath]
+++++
+sblock = (peer >> i) << i, \quad rblock = (rank >> i) << i.
+++++
+В конце каждой итерации основного цикла обменов процесс latexmath:[rank] проверяет является ли удаленный latexmath:[i]-куб полным, содержит latexmath:[2^i] процессов
+
+[latexmath]
+++++
+peer\_root + dist \le p.
+++++
+Если удаленный куб не полный, значит в latexmath:[i]-кубе текущего процесса latexmath:[rank] присутствуют узлы, которым не хватило пары и требуется передать им недостающие блоки. В то же время в latexmath:[i]-кубе текущего процесса latexmath:[ncompleted] узлов имеют полный набор блоков для текущего шага latexmath:[i]
+
+[latexmath]
+++++
+ncompleted = p - rank\_root - dist.
+++++
+Передача недостающих блоков выполняется алгоритмом _рекурсивного деления пополам_ (recursive halving) – обмены выполняются в обратном порядке взаимодействия процессов – расстояние уменьшается в два раза. На каждой итерации рекурсивного деления процесс latexmath:[rank] передает ранее полученные блоки процессу latexmath:[peer] если выполняются два условия:
+
+. Процесс latexmath:[rank] содержит полный набор блоков для шага latexmath:[i]:
++
+[latexmath]
+++++
+rank < rank\_rh\_root + ncompleted;
+++++
+. Процессу latexmath:[peer] не хватает блоков (latexmath:[peer \ge rank\_rh\_root + ncompleted]).
+
+Количество передаваемых блоков может не равняться степени двойки, поэтому алгоритм отслеживает суммарное число блоков latexmath:[rcount\_total], которые он содержит, и количество latexmath:[rcount\_last] принятых блоков последней операцией приема. Функция GetRecvCount возвращает количество фактически принятых элементов типа latexmath:[rtype]. Ниже приведен псевдокод алгоритма.
+
+[source,c]
+----
+algorithm AllgatherRecursiveDoubling(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  rcount_total = rcount         // Число блоков в буфере rbuf
+  i = 0
+  for (dist = 1; dist < p; dist = dist * 2)
+    peer = rank xor dist
+    peer_root = (peer >> i) << i   // Корень i-куба процесса peer
+    rank_root = (rank >> i) << i   // Корень i-куба процесса rank
+    send_offset = rank_root * rcount * sizeof(rtype)
+    recv_offset = peer_root * rcount * sizeof(rtype)
+    if peer < p then
+      SendRecv(rbuf + send_offset, rcount_total, rtype, peer,
+               rbuf + recv_offset, (p - peer_root) * rcount, rtype, peer, status)
+      // Определение числа принятых блоков
+      rcount_last = GetRecvCount(status, rtype)
+      rcount_total = rcount_total + rcount_last
+    end if
+    if peer_root + dist > p then
+      // В удаленном i-кубе не хватает процессов
+      ncompleted = p - rank_root - dist
+      k = ilog2(dist)
+      offset = (rank_root + dist) * rcount * sizeof(rtype)
+      // Recursive halving: передача блоков процессам в i-кубе
+      for (d = dist / 2; d > 0; d = d / 2)
+        peer = rank xor d
+        rank_rh_root = (rank >> k) << k
+        if (peer > rank) and (rank < rank_rh_root + ncompleted)
+           and (peer >= rank_rh_root + ncompleted)
+        then
+          Send(rbuf + offset, rcount_last, rtype, peer)
+        else if (peer < rank) and (peer < rank_rh_root + ncompleted)
+                and (rank >= rank_rh_root + ncompleted)
+        then
+          Recv(rbuf + offset, (p - rank_root - dist) * rcount,
+               rtype, peer, status) 
+               rcount_last = GetRecvCount(status, rtype)
+               rcount_total = rcount_total + rcount_last
+        end if
+        k = k - 1
+      end for
+    end if
+    i = i + 1
+  end for
+end algorithm
+----
+
+На <<fig:allgather_rdbl_p5,рис. 5.3>> приведен пример для latexmath:[p = 5] процессов.
+
+[.text-center]
+.Рис. 5.3. Схема обменов для latexmath:[p=5] процессов.
+[[fig:allgather_rdbl_p5]]
+image::allgather_rdbl_p5.svg[width=55%]
+
+На итерациях 0 и 1 в обмене участвуют все процессы кроме четвертого, ему не хватает пары. На шаге latexmath:[i=2] latexmath:[(dist=4)] процесс 0 запускает передачу рекурсивным делением одного блока, полученного от процесса 5, узлам 2 и 1. Далее, процесс 2, получив блок, передает его узлу 3.
+
+Алгоритм выполняет latexmath:[\lceil\log_2 p\rceil] операций SendRecv, а число операций Send или Recv на итерациях рекурсивного деления зависит от числа процессов, недостающих до полной степени двойки. Наибольшее число операций выполняется при количестве процессов latexmath:[p = 2^k + 1]. В этом случае процесс 0 выполняет latexmath:[\lceil\log_2 p\rceil] операций SendRecv и latexmath:[\lfloor \log_2 p\rfloor] отдельных операций Send или Recv. При числе процессов не равном степени двойки время выполнения алгоритма не превышает следующей оценки
+
+[latexmath]
+++++
+m\lambda + (\lceil\log_2 p\rceil + \lfloor\log_2 p\rfloor)\alpha + (2^{\lceil\log_2 p\rceil}-1)m\beta.
+++++
+
+=== Алгоритм рекурсивного деления пополам
+
+Алгоритм _рекурсивного деления пополам_ (recursive halving) работает только для числа процессов равного степени двойки latexmath:[p = 2^k]. В отличие от алгоритма рекурсивного удваивания в этом алгоритме на каждом шаге расстояние между процессами сокращается в два раза (уменьшается модуль разности между их номерами), а размер сообщений увеличивается. Такая последовательность взаимодействия процессов имеет преимущества если время передачи сообщения между процессами возрастает с увеличением модуля разности между их номерами. Например, если процессы находятся на процессорных ядрах значительно разнесенных в топологии вычислительной системы.
+
+На первом шаге каждый процесс latexmath:[rank] копирует содержимое буфера отправки в блок latexmath:[rank] буфера приема. На итерации latexmath:[i = 0, 1, \ldots, \log_2(p) - 1] процесс latexmath:[rank] передает и принимает latexmath:[2^i] блоков от процесса latexmath:[peer]:
+
+[latexmath]
+++++
+peer = rank~\mathbin{\text{xor}}~2^{k - i - 1}.
+++++
+Рассмотрим возможные варианты реализации обмена сообщениями на итерациях основного цикла.
+
+Вариант 1. На каждой итерации процесс передает все имеющиеся у него блоки. В таком случае из-за экспоненциально убывающего расстояния процессы получают/передают группы несмежных блоков. Для таких обменов на каждой итерации можно создавать производный тип данных, описывающий несмежное расположение блоков в памяти (индексный тип `+MPI_Type_indexed+`). Например, на <<fig:allgather_rhlv_p8_strided,рис. 5.4>> (latexmath:[dist=2]) процесс 0 принимает от процесса 2 одной операцией два несмежных блока – 2 и 6, а на заключительной итерации принимает от процесса 1 блоки 1, 3, 5 и 7.
+
+[.text-center]
+.Рис. 5.4. Шаги алгоритма рекурсивного деления пополам с обменом группами несмежных блоков (latexmath:[p = 8]).
+[[fig:allgather_rhlv_p8_strided]]
+image::allgather_rhlv_p8_strided.svg[width=65%]
+
+Вариант 2. Чтобы избежать обмены группами несмежных блоков можно ввести логическую перенумерацию процессов и выполнить предварительный обмен исходными блоками. Процесс вычисляет свой новый номер latexmath:[vrank] путем инвертирования порядка битов в его исходном номере (зеркальное отражение, bit reversal). После чего процесс latexmath:[rank] и latexmath:[vrank] обмениваются своими блоками для сохранения соответствия данных новым номерам процессов. Например, на <<fig:allgather_rhlv_p8,рис. 5.5>> процессы получили следующие новые номера latexmath:[vrank]:
+
+* процесс latexmath:[1=001_2], latexmath:[vrank = 4 = 100_2];
+* процесс latexmath:[3=011_2], latexmath:[vrank = 6 = 110_2];
+* процесс latexmath:[4=100_2], latexmath:[vrank = 1 = 001_2];
+* процесс latexmath:[6=110_2], latexmath:[vrank = 3 = 011_2].
+
+У процессов 0, 2, 5, 7 исходный номер совпадает с инвертированным.
+
+[.text-center]
+.Рис. 5.5. Шаги алгоритма рекурсивного деления пополам с перенумерацией процессов (latexmath:[p = 8]).
+[[fig:allgather_rhlv_p8]]
+image::allgather_rhlv_p8.svg[width=65%]
+
+[source,c]
+----
+algorithm AllgatherRecHalvingRenumerate(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype,
+        sbuf, scount, stype)
+  end if
+  vrank = mirror_perm(rank)  // Инвертирование порядка битов
+  if rank != vrank then
+    // Обмен блоками (новая нумерация процессов)
+    SendRecv(rbuf + rank * rcount * sizeof(rtype), count, rtype, vrank,
+             rbuf + vrank * rcount * sizeof(rtype), count, rtype, vrank)
+  end if
+  sblock = vrank
+  blocks = 1
+  for (dist = commsize / 2; dist >= 1; dist = dist / 2)
+    peer = rank xor dist
+    vpeer = mirror_perm(peer)
+    sendp = rbuf + sblock * rcount * sizeof(rtype)
+    if vrank < vpeer then
+      recvp = rbuf + (sblock + blocks) * rcount * sizeof(rtype)
+    else
+      recvp = rbuf + (sblock - blocks) * rcount * sizeof(rtype)
+      sblock = sblock - blocks
+    end if
+    SendRecv(sendp, blocks * rcount * sizeof(rtype), rtype, peer,
+             recvp, blocks * rcount, rtype, peer)
+    blocks = blocks * 2
+  end for
+end algorithm
+----
+
+Количество коммуникационных операций в каждом процессе логарифмически зависит от latexmath:[p]:
+
+[latexmath]
+++++
+t = m\lambda + (1 + \log_2(p))\alpha + pm\beta,
+++++
+где latexmath:[m\lambda] – время копирования сообщения в буфер приема, а два последних слагаемых – время предварительного обмена блоками после перенумерации процессов и время выполнения latexmath:[\log_2p] операций SendRecv.
+
+Алгоритм рекурсивного деления пополам можно обобщить на случай произвольного основания latexmath:[k]:
+
+[latexmath]
+++++
+2 \le k \le p.
+++++
+В обобщенной версии расстояние между процессами сокращается на каждой итерации в latexmath:[k] раз, а размер сообщений увеличивается. Алгоритм работает только для числа процессов равного степени latexmath:[k]. Время выполнения алгоритма
+
+[latexmath]
+++++
+t = m\lambda + (1 + (k-1)\log_k(p))\alpha + pm\beta.
+++++
+Читателю предлагается самостоятельно построить версию алгоритма для произвольного основания latexmath:[k].
+
+=== Алгоритм Брука
+
+Алгоритм поддерживает произвольное число процессов, но требует перестановки latexmath:[p] сообщений в буфере приема в конце своей работы  <<bib-Bruck97,[29]>> . На каждой итерации алгоритма расстояние между номерами взаимодействующих процессов и размер передаваемых сообщений экспоненциально возрастают (удваиваются).
+
+На первом шаге каждый процесс latexmath:[rank] копирует содержимое буфера отправки в блок 0 буфера приема. Далее в цикле процессы обмениваются блоками, которые они содержат в буфере latexmath:[rbuf]. Здесь и далее _блок_ – это сообщение из latexmath:[rcount] элементов типа latexmath:[rtype]. На итерации latexmath:[i] процесс latexmath:[rank] передает все ранее принятые блоки процессу
+
+[latexmath]
+++++
+(rank - 2^i + p) \mathbin{\%} p
+++++
+и принимает блоки от процесса
+
+[latexmath]
+++++
+(rank + 2^i) \mathbin{\%} p,  \quad i = 0, 1, \ldots, \lceil \log_2 p \rceil - 1.
+++++
+На каждой итерации количество передаваемых/принимаемых блоков удваивается. Если число процессов не равняется степени двойки, то на последней итерации обмен выполняется оставшимися latexmath:[p - 2^i] блоками. На <<fig:allgather_bruck_p8,рис. 5.6>> показаны шаги алгоритма для восьми процессов.
+
+После выполнения фазы обмена блоки в буфере приема процесса latexmath:[rank] размещены с циклическим смещением на latexmath:[rank] позиций – в блоке 0 находятся данные процесса latexmath:[rank], в блоке 1 данные процесса latexmath:[rank + 1] и т. д., в блоке latexmath:[p-1] данные процесса latexmath:[(rank - 1 + p) \mathbin{\%} p]. Для восстановления канонического порядка следования блоков выполняется их перестановка. Для этого все процессы, кроме нулевого, создают временный буфер и выполняют при помощи копирования в него перестановку двух непрерывных частей буфера.
+
+Структура обменов объясняется тем, что каждый процесс выступает в роли корня биномиального дерева для операции Gather (вызовы recv) и корнем биномиального дерева Bcast (операции send).
+
+[.text-center]
+.Рис. 5.6. Шаги алгоритма Брука для latexmath:[p=8] процессов.
+[[fig:allgather_bruck_p8]]
+image::allgather_bruck_p8.svg[width=55%]
+
+[source,c]
+----
+algorithm AllgatherBruck(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование sbuf в блок 0 буфера приема
+    Copy(rbuf, rcount, rtype, sbuf, scount, stype)
+  else if rank > 0 then
+    Copy(rbuf, rcount, rtype, rbuf + rank * rcount * sizeof(rtype)
+  end if
+  nblocks = 1
+  for (dist = 1; dist < size; dist = dist * 2)
+    recvfrom = (rank + dist) % size
+    sendto = (rank - dist + size) % size
+    rbuf_offset = rbuf + dist * rcount * sizeof(rtype)
+    if dist <= size / 2 then
+      nblocks = dist
+    else
+      nblocks = size - dist
+    end if
+    SendRecv(rbuf, nblocks * rcount, rtype, sendto,
+             rbuf_offset, nblocks * rcount, rtype, recvfrom)
+  end for 
+  // Циклический сдвиг блоков в буфере на rank позиций
+  if rank > 0 then
+    tmpbuf = AllocMem((size - rank) * rcount * sizeof(rtype))
+    // Копирование из rbuf в tmpbuf
+    Copy(tmpbuf, (size - rank) * rcount * sizeof(rtype), rbuf)
+    Copy(rbuf, rank * rcount * sizeof(rtype),
+         rbuf + (size - rank) * rcount * sizeof(rtype))
+    Copy(rbuf + rank * rcount * sizeof(rtype),
+         (size - rank) * rcount * sizeof(rtype), tmpbuf)
+  end if
+end algorithm
+----
+
+Время выполнения алгоритма
+
+[latexmath]
+++++
+t = (p+1)m\lambda + \lceil\log_2 p\rceil\alpha + (p-1)m\beta.
+++++
+Копирование сообщения latexmath:[sbuf] в буфер приема и перестановка latexmath:[p] блоков выполняется за время latexmath:[m\lambda+pm\lambda=(p+1)m\lambda]. Количество коммуникационных операций в каждом процессе равно latexmath:[\lceil\log_2 p\rceil]. На каждой итерации процесс выполняет прием и передачу сообщений SendRecv, а разность между номерами взаимодействующих процессов и размер сообщения удваиваются. Поэтому суммарное время на коммуникации включает прием и передачу latexmath:[1,2, 4, \ldots,2^{\lfloor\log_2 p\rfloor-1}] блоков и остатка из latexmath:[p-2^{\lfloor\log_2 p\rfloor -1}] блоков:
+
+[latexmath]
+++++
+\begin{aligned}
+  &\left(\alpha+m\beta + \alpha+2m\beta + \ldots + \alpha+2^{\lfloor\log_2 p\rfloor-1}m\beta\right) + \\
+  &\left(\alpha + \left(p-2^{\lfloor\log_2 p\rfloor-1}\right)m\beta\right) = \lceil\log_2 p\rceil\alpha + (p-1)m\beta.
+\end{aligned}
+++++
+Сложность алгоритма по памяти latexmath:[O(p)]. Очевидно, что выделять память для latexmath:[tmpbuf] можно по размеру меньшей из двух частей буфера приема.
+
+=== Обобщение алгоритма Брука
+
+В исходной версии алгоритма модуль разности между процессами увеличивается на каждой итерации в два раза – растет как показательная функция с основанием 2. Рассмотрим обобщение алгоритма Брука для произвольного основания latexmath:[2 \le k \le p].
+
+На каждой итерации latexmath:[i = 0, 1, \ldots, \lceil\log_k p\rceil-1] расстояние между процессами и количество передаваемых блоков увеличивается в latexmath:[k] раз. Каждый процесс является корнем latexmath:[k]-номиального дерева для операции Gather (для вызовов recv) и корнем latexmath:[k]-номиального дерева Bcast (для send). Номера процессов трактуются как числа, записанные в системе счисления с основанием latexmath:[k]. В каждом разряде номера процесса может стоять цифра из множества latexmath:[\{0, 1, \ldots, k - 1\}]. Соответственно, для процесса latexmath:[rank] на расстоянии latexmath:[k^i] от него находятся процессы:
+
+[latexmath]
+++++
+rank + 1\cdot2^i, \quad rank + 2\cdot2^i, \quad \ldots, \quad rank + (k-1)\cdot2^i.
+++++
+Ниже приведен псевдокод алгоритма. На итерации latexmath:[i] процесс latexmath:[rank] выполняет latexmath:[2(k-1)] коммуникационных операций – передает все ранее принятые блоки процессу
+
+[latexmath]
+++++
+(rank - j\cdot k^i + p) \mathbin{\%} p
+++++
+и принимает блоки от процесса
+
+[latexmath]
+++++
+(rank + j\cdot k^i) \mathbin{\%} p, \quad j = 1, 2, \ldots, k - 1.
+++++
+
+[source,c]
+----
+algorithm AllgatherBruckRadix(sbuf, scount, stype, rbuf, rcount, rtype, k)
+  if rank = 0 then
+    tmpbuf = rbuf
+  else
+    tmpbuf = AllocMem(size * rcount * sizeof(rtype))
+  end if
+  if sbuf != MPI_IN_PLACE then
+    // Копирование sbuf в блок 0 временного буфера
+    Copy(tmpbuf, rcount, rtype, sbuf, scount, stype)
+  else if rank > 0 then
+    Copy(tmpbuf, rcount, rtype,
+         rbuf + rank * rcount * sizeof(rtype), rcount, rtype)
+  end if
+  nsteps = ceil(ln(size) / ln(k))
+  pofk = false
+  if pow(k, nsteps) = size then
+    pofk = true  // Число процессов -- степень числа k
+  end if
+  dist = 1
+  for (i = 0; i < nsteps; i++)
+    for (j = 1; j < k; j++)
+      if dist * j >= size then break
+      sendto = (rank - dist * j + size) % size
+      recvfrom = (rank + dist * j) % size
+      count = rcount * dist
+      if (i = nsteps - 1) and (pofk = false) then
+        // Число блоков на последней итерации
+        left_count = rcount * (size - dist * j)
+        if j = k - 1 then
+          count = left_count
+        else
+          count = min(count, left_count)
+        end if
+      end if
+      SendRecv(tmpbuf, count, rtype, sendto,
+               tmpbuf + j * rcount * dist * sizeof(rtype), count, rtype, recvfrom)
+    end for
+    dist = dist * k
+  end for
+  if rank > 0 then    // Циклический сдвиг блоков
+    Copy(rbuf, rank * rcount * sizeof(rtype),
+         tmpbuf + (size - rank) * rcount * sizeof(rtype))
+    Copy(rbuf + rank * rcount * sizeof(rtype),
+         (size - rank) * rcount * sizeof(rtype), tmpbuf)
+  end if
+end algorithm
+----
+
+Время выполнения алгоритма при числе процессов равном степени числа latexmath:[k] равно
+
+[latexmath]
+++++
+t = (p+1)m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta.
+++++
+При числе процессов не равном степени latexmath:[k] время выполнения принимает вид:
+
+[latexmath]
+++++
+t = (p+1)m\lambda + (k-1)\lceil\log_k p\rceil \alpha + \left(k^{\lceil\log_k p\rceil}-1\right)m\beta.
+++++
+Число операций SendRecv линейно-логарифмически зависит от latexmath:[k], а время на передачу всех блоков имеет линейную зависимость от latexmath:[p].
+
+При latexmath:[k > 2] максимальное количество блоков (размер сообщения), которое предается за одну операцию Send может быть меньше, чем в классическом алгоритме (latexmath:[k=2]). Это влияет на время выполнения, если для сообщений больших размеров операции SendRecv переключаются на относительно медленный протокол или имеются ограничения по памяти на предельный размер передаваемого сообщения. В таком случае целесообразно выбирать latexmath:[k > 2].
+
+Оценим наибольший размер сообщения, передаваемого между процессами для произвольного latexmath:[k]. На последней итерации число передаваемых блоков за одну операцию SendRecv может быть не равно степени числа latexmath:[k] (при latexmath:[p \neq k^m]), поэтому наибольшее количество блоков передается на предпоследнем шаге или последнем. На предпоследнем шаге передается latexmath:[u = k^{\lfloor\log_k p\rfloor-1}] блоков. На последнем шаге остается latexmath:[p - k^{\lfloor \log_k p\rfloor}] блоков. Если остаток меньше чем latexmath:[k^{\lfloor \log_k p\rfloor}], то он передается целиком, иначе частями по latexmath:[k^{\lfloor \log_k p\rfloor}] блоков. Следовательно, на последнем шаге наибольшее число блоков latexmath:[v] есть
+
+[latexmath]
+++++
+v =
+\begin{cases}
+    p-k^{\lfloor \log_k p\rfloor}, \quad &\text{если} \, p-k^{\lfloor \log_k p\rfloor} < k^{\lfloor \log_k p\rfloor}, \\
+    k^{\lfloor \log_k p \rfloor}, \quad &\text{иначе}. \,  \\
+\end{cases}
+++++
+Тогда наибольшее количество блоков latexmath:[z], передаваемых за одну операцию Send/Recv:
+
+[latexmath]
+++++
+z = \max(u, v) = \left(k^{\lfloor\log_k p\rfloor-1}, v\right), \quad  k^{\lfloor\log_k p\rfloor-1} \le z \le k^{\lfloor\log_k p\rfloor}.
+++++
+Полученные оценки позволяют найти для заданного числа процессов latexmath:[p] значение latexmath:[k_{\text{min}}], при котором наибольший размер сообщения (количество блоков), передаваемых за одну операцию Send/Recv, будет минимальным. Используем полученную оценку сверху для наибольшего количество блоков latexmath:[z \le k^{\lfloor\log_k p\rfloor}]. Нас интересует наименьшее значение latexmath:[k], при котором latexmath:[\lfloor \log_k p \rfloor = 1]. Опустим функцию округления и найдем значение latexmath:[k] из выражения latexmath:[\log_k p = 2]. Откуда получаем приближенное значение
+
+[latexmath]
+++++
+k_{\text{min}} = \lceil \sqrt{p} \rceil.
+++++
+На <<fig:allgather_bruckk_p128,рис. 5.7>> для latexmath:[p = 128] показано максимальное количество блоков latexmath:[z], передаваемых за одну операцию SendRecv, при выборе различных значений latexmath:[k]. При latexmath:[k = \lceil\sqrt{128}\rceil=11] размер наибольшего сообщения будет минимальным среди всех latexmath:[k], а именно будет равен `+11 * sizeof(rtype) * rcount+`.
+
+[.text-center]
+.Рис. 5.7. Максимальное количество блоков latexmath:[z], передаваемых за одну операцию Send/Recv (latexmath:[p=128]).
+[[fig:allgather_bruckk_p128]]
+image::allgather-bruck-k-p128.svg[width=40%]
+
+=== Алгоритм Sparbit
+
+В алгоритме Sparbit  <<bib-Loch2021SparbitAN,[63]>> процессы взаимодействуют в порядке противоположном алгоритму Брука: на расстоянии latexmath:[2^{\lceil \log_2 p\rceil - 1}, \ldots, 2, 1]. Алгоритм опирается на предположение, что чем больше расстояние между процессами (модуль разности между их номерами), тем больше времени требуется на обмен информацией. В частности, это справедливо при последовательном распределении процессов по ядрам многопроцессорных узлов. В алгоритме Брука с увеличением расстояния между процессами растёт и количество передаваемых за одну операцию блоков. Очевидно, что если изменить порядок на противоположный, то большими сообщениями будут обмениваться процессы находящиеся на меньшем расстоянии. Это ключевая идея алгоритма Sparbit. Рассмотрим его основные шаги.
+
+Каждый процесс latexmath:[i] – корень биномиального дерева широковещательной передачи своего сообщения остальным процессам (Bcast). Следовательно, каждый процесс участвует в выполнении latexmath:[p] широковещательных передач – член latexmath:[p] биномиальных деревьев. В своём дереве процесс является корнем, в половине остальных деревьев он играет роль внутреннего узла, а в остальных деревьях – лист. Каждый процесс выполняет latexmath:[\lceil \log_2 p\rceil] итераций. В основном цикле расстояние между процессами уменьшается в порядке latexmath:[2^{\lceil \log_2 p\rceil - 1}, \ldots, 2, 1]. На каждой итерации процесс передает сообщение в своем биномиальном дереве и выполняет передачу или прием сообщений, в соответствии с его ролями в биномиальных деревьях других процессов. Процесс передает все блоки, которые у него имеются, за исключением полученных через дерево, в котором процесс является листом. На  <<fig:allgather_sparbit_p5_trees,рис. 5.8>>, <<fig:allgather_sparbit_p5, рис. 5.9>> процесс 0 на первом шаге передает сообщение процессу 4 и выполняет прием от процесса 1 (является листом в дереве процесса 1). На втором шаге процесс 0 передает свое сообщение процессу 2 и принимает от процесса 3 (внутренний узел в дереве процесса 3). На шаге три процесс 0 выполняет передачу процессу 1 своего сообщения и сообщения, полученного от процесса 3.
+
+Заметим, в отличие от алгоритма Брука, алгоритм Sparbit не объединяет блоки для отправки – передает несколько сообщений длины latexmath:[m]. Соответственно, он выполняет большее число коммуникационных операций, но для сообщений фиксированного размера latexmath:[m].
+
+[.text-center]
+.Рис. 5.8. Каждый из пяти процессов – корень биномиального дерева операции Bcast.
+[[fig:allgather_sparbit_p5_trees]]
+image::allgather_sparbit_p5_trees.svg[width=50%]
+
+[.text-center]
+.Рис. 5.9. Шаги алгоритма Sparbit для пяти процессов (серым цветом показаны принятые на текущем шаге блоки).
+[[fig:allgather_sparbit_p5]]
+image::allgather_sparbit_p5.svg[width=50%]
+
+В общем случае каждый процесс выполняет latexmath:[(p-1)] операций Send и latexmath:[(p-1)] операций Recv для сообщений длины latexmath:[m] байт. Число операций latexmath:[p-1] соответствует количеству ребер в биномиальном дереве из latexmath:[p] процессов. Время выполнения алгоритма:
+
+[latexmath]
+++++
+t = m\lambda + (p-1)\alpha + (p-1)m\beta.
+++++
+
+=== Кольцевой алгоритм
+
+Процессы логически выстраиваются в кольцо (ring), по которому за latexmath:[p-1] шагов ретранслируют сообщения. Процесс latexmath:[rank] одновременно принимает блок от процесса latexmath:[(rank - 1 + p) \mathbin{\%} p] и передает процессу latexmath:[(rank + 1) \mathbin{\%} p] свой текущий блок. Ниже приведен псевдокод. Переменная latexmath:[block] содержит номер блока для отправки, а latexmath:[blocknext] – номер блока для приема, он будет отправлен на следующем шаге. Время выполнения алгоритма линейно зависит от числа процессов:
+
+[latexmath]
+++++
+t = m\lambda + (p-1)\alpha + (p-1)m\beta,
+++++
+Алгоритм обладает хорошей пространственной локализацией – расстояние между взаимодействующими процессами равно единице, что может содействовать использованию разделяемой памяти вычислительного узла при последовательном размещении процессов на его процессорных ядрах. На <<fig:allgather_ring_p4,рис. 5.10>> показаны шаги алгоритма для latexmath:[p=4].
+
+[.text-center]
+.Рис. 5.10. Шаги кольцевого алгоритма для latexmath:[p = 4] процессов (серым цветом показаны принятые на текущем шаге блоки).
+[[fig:allgather_ring_p4]]
+image::allgather_ring_p4.svg[width=40%]
+
+[source,c]
+----
+algorithm AllgatherRing(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  prev = (rank - 1 + size) % size
+  next = (rank + 1) % size
+  block = rank;
+  nextblock = prev
+  for (i = 1; i < size; i++)
+    psend = rbuf + block * rcount * rtype_size
+    precv = rbuf + blocknext * rcount * rtype_size
+    SendRecv(psend, rcount, rtype, next, precv, rcount, rtype, prev)
+    block = nextblock
+    nextblock = (nextblock - 1 + size) % size
+  end for
+end algorithm
+----
+
+Существует модификация кольцевого алгоритма  <<bib-Faraj2005Allgather,[31]>> для сетей на базе коммутаторов, в которой процессы получают новые номера так, чтобы обмены между соседями оказались локализованы в пределах общего коммутатора.
+
+В рассмотренном кольцевом алгоритме размер передаваемого сообщения всегда одинаков – latexmath:[count] элементов типа latexmath:[rtype]. В версии алгоритма известной как "neighbor exchange" на каждой из latexmath:[p / 2] итераций по кольцу передается сообщение из двух смежных блоков длины latexmath:[2\cdot count]  <<bib-Chen2005Allgather,[32]>> .
+
+=== Обзор алгоритмов
+
+В <<tab:allgather_algs, табл. 5.1>> перечислены рассмотренные в этом разделе алгоритмы и оценки их вычислительной сложности. Для каждого алгоритма показаны ограничения на число процессов, изменения расстояний между процессами в ходе выполнения обменов (модуля разности между их номерами), а также размеры сообщений операций Send/Recv.
+
+.Таблица 5.1. Алгоритмы операции Allgather
+[cols="2,1,2,2,4", options="header"]
+|===
+|Алгоритм
+|Число процессов
+|Расстояние между процессами
+|Размер сообщения
+|Время выполнения
+
+|Recursive doubling
+|latexmath:[2^n]
+|растет как latexmath:[2^i]
+|растет как latexmath:[m \cdot 2^i]
+|latexmath:[m\lambda + \log_2(p)\alpha + (p-1)m\beta]
+
+|Обобщенный алгоритм Recursive doubling
+|latexmath:[k^n]
+|растет как latexmath:[k^i]
+|растет как latexmath:[m \cdot k^i]
+|latexmath:[m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta]
+
+|Recursive halving
+|latexmath:[2^n]
+|убывает как latexmath:[2^i]
+|растет как latexmath:[m \cdot 2^i]
+|latexmath:[m\lambda + (1+\log_2(p))\alpha + pm\beta]
+
+|Обобщенный алгоритм Recursive halving
+|latexmath:[k^n]
+|убывает как latexmath:[k^i]
+|растет как latexmath:[m \cdot k^i]
+|latexmath:[m\lambda + (1+(k-1)\log_k(p))\alpha + pm\beta]
+
+|Алгоритм Брука
+|без ограничений
+|растет как latexmath:[2^i]
+|растет как latexmath:[m \cdot 2^i]
+|latexmath:[(p+1)m\lambda + \lceil\log_2 p\rceil\alpha + (p-1)m\beta]
+
+|Обобщенный алгоритм Брука
+|без ограничений
+|растет как latexmath:[k^i]
+|растет как latexmath:[m \cdot k^i]
+|latexmath:[(p+1)m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta]
+
+|Sparbit
+|без ограничений
+|убывает как latexmath:[2^i]
+|latexmath:[m]
+|latexmath:[m\lambda + (p-1)\alpha + (p-1)m\beta]
+
+|Ring
+|без ограничений
+|latexmath:[1]
+|latexmath:[m]
+|latexmath:[m\lambda + (p-1)\alpha + (p-1)m\beta]
+|===
+
