@@ -487,6 +487,30 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_алгоритм_биномиального_дерева">4.2. Алгоритм биномиального дерева</a></li>
 </ul>
 </li>
+<li><a href="#ch:ch_allgather">5. Операция Allgather</a>
+<ul class="sectlevel2">
+<li><a href="#_алгоритм_рекурсивного_удваивания">5.1. Алгоритм рекурсивного удваивания</a></li>
+<li><a href="#_обобщенный_алгоритм_рекурсивного_удваивания">5.2. Обобщенный алгоритм рекурсивного удваивания</a></li>
+<li><a href="#_алгоритм_рекурсивного_удваивания_для_произвольного_числа_процессов">5.3. Алгоритм рекурсивного удваивания для произвольного числа процессов</a></li>
+<li><a href="#_алгоритм_рекурсивного_деления_пополам">5.4. Алгоритм рекурсивного деления пополам</a></li>
+<li><a href="#_алгоритм_брука">5.5. Алгоритм Брука</a></li>
+<li><a href="#_обобщение_алгоритма_брука">5.6. Обобщение алгоритма Брука</a></li>
+<li><a href="#_алгоритм_sparbit">5.7. Алгоритм Sparbit</a></li>
+<li><a href="#_кольцевой_алгоритм">5.8. Кольцевой алгоритм</a></li>
+<li><a href="#_обзор_алгоритмов">5.9. Обзор алгоритмов</a></li>
+</ul>
+</li>
+<li><a href="#ch:ch_reduce">6. Корневая редукция Reduce</a>
+<ul class="sectlevel2">
+<li><a href="#reduce_linear">6.1. Линейный алгоритм</a></li>
+<li><a href="#reduce_pipeline">6.2. Конвейерный алгоритм</a></li>
+<li><a href="#reduce_kchain">6.3. Алгоритм параллельных цепочек</a></li>
+<li><a href="#reduce_bmtree_commutative">6.4. Алгоритм биномиального дерева для коммутативной операции</a></li>
+<li><a href="#_алгоритм_биномиального_дерева_для_некоммутативной_операции">6.5. Алгоритм биномиального дерева для некоммутативной операции</a></li>
+<li><a href="#_алгоритм_бинарного_дерева_2">6.6. Алгоритм бинарного дерева</a></li>
+<li><a href="#reduce_rabenseifner">6.7. Алгоритм Рабенсейфнера</a></li>
+</ul>
+</li>
 <li><a href="#_приложение">Appendix A: Приложение</a>
 <ul class="sectlevel2">
 <li><a href="#sec:rounding">A.1. Функции округления и операций с битами</a></li>
@@ -2219,7 +2243,7 @@ end algorithm</code></pre>
 <p>В <a href="#tab:bcast_algs">табл.</a> приведена сводка рассмотренных алгоритмов операции Bcast и размеры сообщений, которые передаются на отдельных шагах алгоритмов.</p>
 </div>
 <table id="tab:bcast_algs" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Алгоритмы операции Bcast</caption>
+<caption class="title">Алгоритмы операции Bcast</caption>
 <colgroup>
 <col style="width: 33.3333%;">
 <col style="width: 44.4444%;">
@@ -2518,18 +2542,18 @@ end algorithm</code></pre>
 <div class="sect2">
 <h3 id="_алгоритм_биномиального_дерева"><a class="anchor" href="#_алгоритм_биномиального_дерева"></a>4.2. Алгоритм биномиального дерева</h3>
 <div class="paragraph">
-<p>Как следует из названия в этом алгоритме процессы выстраиваются в <em>биномиальное дерево</em> (binomial tree), корнем которого является процесс \(root\). Дерево растет вправо, чтобы совместить выполнение операций Send/Recv в поддеревьях. Структура дерева аналогична биномиальному дереву для операции корневой редукции (см. раздел. link:<a href="#reduce_bmtree_commutative">[reduce_bmtree_commutative]</a>). За исключением того, что в операции Gather процесс передает родителю не одно сообщение, а блок – сообщения всех потомков. Кроме этого внутренним узлам и листьям не доступна информация о типе сообщения корня, параметры \(rcount\) и \(rtype\)). Основное время выполнения алгоритма приходится на корневой процесс. Листовые узлы передают своё сообщение родителю и сразу выходят из операции. Если корнем является процесс отличный от 0, то процессы вводят новую нумерацию – циклически смещенную на значение \(root\): \(srank = (rank - root + p) \mathbin{\%} p\). Это упрощает вычисление положения процесса в биномиальном дереве.</p>
+<p>Как следует из названия в этом алгоритме процессы выстраиваются в <em>биномиальное дерево</em> (binomial tree), корнем которого является процесс \(root\). Дерево растет вправо, чтобы совместить выполнение операций Send/Recv в поддеревьях. Структура дерева аналогична биномиальному дереву для операции корневой редукции (см. раздел. link:<a href="#reduce_bmtree_commutative">Алгоритм биномиального дерева для коммутативной операции</a>). За исключением того, что в операции Gather процесс передает родителю не одно сообщение, а блок – сообщения всех потомков. Кроме этого внутренним узлам и листьям не доступна информация о типе сообщения корня, параметры \(rcount\) и \(rtype\)). Основное время выполнения алгоритма приходится на корневой процесс. Листовые узлы передают своё сообщение родителю и сразу выходят из операции. Если корнем является процесс отличный от 0, то процессы вводят новую нумерацию – циклически смещенную на значение \(root\): \(srank = (rank - root + p) \mathbin{\%} p\). Это упрощает вычисление положения процесса в биномиальном дереве.</p>
 </div>
 <div class="paragraph">
-<p>На <a href="#fig:gather_bmtree_">рис. 4.1</a> приведены примеры биномиальных деревьев для \(p=9\) с корнями в процессах 0 и 8. Во втором случае, \(root = 8\), корень формирует результат во временном буфере, положения блоков не соответствует исходной нумерации процессов. Поэтому на последнем шаге необходимо переставить два интервала элементов для установления канонического порядка в \(rbuf\).</p>
+<p>На <a href="#fig:gather_bmtree_a">рис. 4.1.а</a>, <a href="#fig:gather_bmtree_b">рис. 4.1.б</a> приведены примеры биномиальных деревьев для \(p=9\) с корнями в процессах 0 и 8. Во втором случае, \(root = 8\), корень формирует результат во временном буфере, положения блоков не соответствует исходной нумерации процессов. Поэтому на последнем шаге необходимо переставить два интервала элементов для установления канонического порядка в \(rbuf\).</p>
 </div>
-<div id="fig:gather_bmtree_" class="imageblock text-center">
+<div id="fig:gather_bmtree_a" class="imageblock text-center">
 <div class="content">
 <img src="figures/gather-bmtree.svg" alt="gather bmtree" width="18%">
 </div>
 <div class="title">Рис. 4.1.а. Биномиальное дерево операции Gather: \(p=9\), на ребрах показаны интервалы передаваемых элементов: \(root=0\) (сверху показано расположение блоков во временном буфере корня).</div>
 </div>
-<div id="fig:gather_bmtree_" class="imageblock text-center">
+<div id="fig:gather_bmtree_b" class="imageblock text-center">
 <div class="content">
 <img src="figures/gather-bmtree-root-8.svg" alt="gather bmtree root 8" width="18%">
 </div>
@@ -2599,6 +2623,2536 @@ end algorithm</code></pre>
 </div>
 <div class="paragraph">
 <p>Если корнем выбран процесс \(root &gt; 0\), то в конце алгоритмы возникают дополнительные накладные расходы на перестановку \(p\) блоков в \(rbuf\): \(mp\lambda\).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="ch:ch_allgather"><a class="anchor" href="#ch:ch_allgather"></a>5. Операция Allgather</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Операция Allgather относится к классу операций "каждый-всем" (all-to-all broadcast), процесс передает свое сообщение всем процессам и принимает сообщения от каждого. Ниже приведены прототипы для операций Allgather и Allgatherv:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">MPI_Allgather(sbuf, scount, stype, rbuf, rcount, rtype, comm)
+MPI_Allgatherv(sbuf, scount, stype, rbuf, rcounts[p], displs[p], rtype, comm)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>В Allgather каждый из \(p\) процессов коммуникатора передает в функцию адрес буфера отправки \(sbuf\), содержащий \(scount\) элементов типа \(stype\), а также адрес буфера \(rbuf\) для приёма \(p\) блоков из \(rcount\) элементов типа \(rtype\). В результате операции буфер \(rbuf\) в каждом процессе должен содержать \(p\) блоков в каноническом порядке: блок процесса 0, блок процесса 1, &#8230;&#8203;, блок процесса \(p - 1\). Отметим, что Allgather может быть реализована через обращение к операции Gather c последующей рассылкой результата функцией Bcast.</p>
+</div>
+<div class="paragraph">
+<p>В операции Allgatherv процессы могут передавать сообщения различных размеров. Длины принимаемых сообщений указываются в массиве \(rcounts[p\)], а смещения блоков в массиве \(displs[p\)].</p>
+</div>
+<div class="paragraph">
+<p>Для алгоритмов операции Allgather нижняя граница времени выполнения есть:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{{Allgather}} \ge \min\{\log_k(p)\alpha, (p-1)m\beta\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Это следует из того, что каждый процесс должен принять \((p-1)\) сообщений длины \(m\) в свой буфер приёма. Рассмотрим основные алгоритмы операции Allgather.</p>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_рекурсивного_удваивания"><a class="anchor" href="#_алгоритм_рекурсивного_удваивания"></a>5.1. Алгоритм рекурсивного удваивания</h3>
+<div class="paragraph">
+<p>Алгоритм <em>рекурсивного удваивания</em> (recursive doubling) работает только для числа процессов равного степени двойки. Известна адаптация алгоритма для произвольного числа процессов  <a href="#bib-rajeev2005-coll-mpich">[26]</a> , она будет рассмотрена ниже. На первом шаге каждый процесс \(rank\) копирует содержимое буфера отправки \(sbuf\) в блок \(rank\) буфера приема \(rbuf\). Блок – это \(rcount\) элементов типа \(rtype\). Далее в цикле процессы выполняют \(\log_2p\) попарных обменов блоками, которые они содержат в буфере приема. На итерации \(i = 0, 1, \ldots, \log_2p - 1\) процесс \(rank\) передает и принимает \(2^i\) блоков от процесса \(peer\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[peer = rank~\mathbin{\text{xor}}~2^i, \quad i = 0, 1, \ldots, \log_2p - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Процесс передает все ранее принятые блоки. Для этого в переменной \(sblock \in \{0, 1, \ldots p -1\}\) поддерживается номер блока, начиная с которого процесс содержит данные. Если номер процесса \(peer\) больше номера текущего процесс \(rank\), то он содержит блоки от процессов с большими номерами и его блоки следует сохранить в \(rbuf\) начиная с позиции \(sblock + 2^i\). Если прием выполняется от процесса с меньшим номером, то сохранение выполняется начиная с блока \(sblock - 2^i\). Нетрудно заметить, что номер блока, начиная с которого следует сохранять принимаемые данные, можно вычислить путем сброса в значении \(peer\) младших \(i\) бит. Аналогично вычисляется номер блока для отправки – сброс \(i\) младших бит в \(rank\). На <a href="#fig:allgather_rdbl_p8">рис. 4.1</a> показаны шаги алгоритма для \(p=8\). Ниже приведен псевдокод алгоритма. В начале алгоритма выполняется проверка – если данные для отправки не находятся в буфере приёма (<code>sbuf != MPI_IN_PLACE</code>), то выполняется их копирование из \(sbuf\) в \(rbuf\). В основном цикле обменов операция \(SendRecv\) выполняет блокирующую передачу и прием сообщения.</p>
+</div>
+<div id="fig:allgather_rdbl_p8" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_rdbl_p8.svg" alt="allgather rdbl p8" width="60%">
+</div>
+<div class="title">Рис. 5.1. Шаги алгоритма рекурсивного удваивания для \(p = 8\) процессов.</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherRecDoubling(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  sblock = rank
+  for (dist = 1; dist &lt; size; dist = dist * 2)
+    peer = rank xor dist
+    sendp = rbuf + sblock * rcount * sizeof(rtype)
+    if rank &lt; peer then
+      recvp = rbuf + (sblock + dist) * rcount * sizeof(rtype)
+    else
+      recvp = rbuf + (sblock - dist) * rcount * sizeof(rtype)
+      sblock = sblock - dist
+    end if
+    // Передача и прием dist * rcount элементов от процесса peer
+    SendRecv(sendp, dist * rcount, rtype, peer, recvp, dist * rcount, rtype, peer)
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Количество коммуникационных операций в каждом процессе логарифмически зависит от числа процессов \(p\). На каждой итерации цикла модуль разности между номерами взаимодействующих процессов и размер \(m\) сообщения удваиваются. Время выполнения алгоритма</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = m\lambda + \log_2(p)\alpha + (p-1)m\beta,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(m\lambda\) – время копирования сообщения в буфер приема, а два последних слагаемых – это время выполнения \(\log_2p\) операций SendRecv:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(\alpha+m\beta) + (\alpha+2m\beta) + \ldots + (\alpha+2^{\log_2(p) - 1}m\beta) =
+ \log_2(p)\alpha + (p-1)m\beta.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Отметим, что в полученной оценке предполагается, что каналы связи дуплексные – в операции SendRecv передача и прием выполняются одновременно. Алгоритм не создает дополнительных буферов, его сложность по памяти \(O(1)\).</p>
+</div>
+<div class="paragraph">
+<p>Разберем структуру обменов. Все процессы логически образуют гиперкуб размерности \(m = \log_2 p\) (<a href="#fig:allgather_rdbl_mcubes">рис. 5.2</a>). Номер вершины (процесса) – это \(m\)-битное число. Младший разряд 0 в номере процесса соответствует его координате в \(m\)-мерном пространстве по измерению 0, разряд 1 – координате по измерению 1, \(\ldots\), старший разряд \(m-1\) соответствует координате по измерения \(\log_2 p - 1\). Например, процесс \(6=110_2\) имеет в 3D-кубе координаты \((x=0,y=1,z=1)\).</p>
+</div>
+<div id="fig:allgather_rdbl_mcubes" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_rdbl_cubes_p8.svg" alt="allgather rdbl cubes p8" width="60%">
+</div>
+<div class="title">Рис. 5.2. Гиперкубы размерностей 1, 2 и 3.</div>
+</div>
+<div class="paragraph">
+<p>Ребро гиперкуба соединяет пару вершин, номера которых отличаются в одном двоичном разряде. Альтернативная формулировка – расстояние Хэмминга между номерами вершин в двоичном представлении равно единице.</p>
+</div>
+<div class="paragraph">
+<p>На первой итерации алгоритма обмен выполняется между всеми процессами по ребрам вдоль измерения 0. Для примера на <a href="#fig:allgather_rdbl_mcubes">рис. 5.2</a> это обмены по горизонтальным ребрам. На второй итерации обмены выполняются вдоль измерения 1 (вертикальные ребра) и на заключительной итерации по ребрам вдоль измерения \(\log_2 p - 1\) (диагональные ребра). Для получения номера соседнего процесса \(peer\) вдоль размерности \(i = 0, 1, \ldots, \log_2 p - 1\) необходимо переключить в номере текущего процесса \(rank\) бит \(i\) на противоположный. Один из возможных способов – использовать поразрядную операцию xor:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[peer = rank ~\mathbin{\text{xor}}~ 2^i.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Важно отметить, что описанный порядок взаимодействия процессов, на расстоянии \(1, 2, 4, \ldots, 2^{\log_2 p}\), гарантирует, что процессы передают и принимают смежные блоки с последовательным расположением в памяти, что исключает необходимость их перестановки в буфере приёма \(rbuf\). Например, если организовать взаимодействия процессов в обратном порядке, на расстоянии \(2^{\log_2(p) - 1}, \ldots, 4, 2, 1\), то процесс 0 получит блоки в следующем порядке: блок 4 от процесса 4, блоки 2, 6 от процесса 2, блоки 1, 5, 3 и 7 от процесса 1. Для удовлетворения семантике операции Allgather потребуется перестановка блоков в каноническом порядке: блок процесса 0, блок процесса 1, \(\ldots\), блок процесса \(p-1\).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_обобщенный_алгоритм_рекурсивного_удваивания"><a class="anchor" href="#_обобщенный_алгоритм_рекурсивного_удваивания"></a>5.2. Обобщенный алгоритм рекурсивного удваивания</h3>
+<div class="paragraph">
+<p>Рассмотрим обобщение алгоритма рекурсивного удваивания, в котором расстояние между процессами и количество передаваемых блоков увеличивается на каждой итерации в \(k\) раз, растет как показательная функция с основанием \(k\) (radix, factor):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[2 \le k \le p.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Алгоритм работает только при числе процессов равном степени \(k\). Номера процессов трактуются как числа, записанные в системе счисления с основанием \(k\). Следовательно, в каждом разряде номера процесса может стоять цифра из множества \(\{0, 1, \ldots, k - 1\}\). На шаге \(i \in \{0, 1, \ldots, k-1\}\) процесс \(rank\) обменивается с процессами, номера которых образуются поочередной сменой \(k - 1\) цифр в разряде \(i\) номера процесса \(rank\). Например, при \(k = 3\) и \(p = 27\) процесс 7 имеет в троичной системе счисления номер \(21_3 = 2\cdot 3^1 + 1\cdot 3^0\). На шаге \(i = 0\) процесс обменивается одним блоком с процессами \(6 = 2\cdot 3^1 + 0\cdot 3^0\) и \(8 = 2\cdot 3^1 + 2\cdot 3^0\) (перебираются цифры разряда 0). На второй итерации обмен выполняется с процессами 1 и 4 (перебираются цифры разряда 1), на итерации \(i=2\) обмен выполняется с процессами \(16 = 1\cdot 3^2 + 2\cdot 3^1 + 1\cdot 3^0\) и \(25 = 2\cdot 3^2 + 2\cdot 3^1 + 1\cdot 3^0\) (перебираются цифры разряда 2).</p>
+</div>
+<div class="paragraph">
+<p>Изменение разряда \(i\) в номере процесса \(rank\) можно реализовать путем выделения из \(rank\) части \(u\), образованной разрядами больше \(i\), и части \(l\) из разрядов меньше \(i\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[u = \left\lfloor \frac{rank}{k^{i+1}}\right\rfloor k^{i+1}, \quad l = k^i \bmod k.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Тогда номер процесса \(peer \neq rank\) для обмена блоками на шаге \(i\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[peer = u + r\cdot k^i + l, \quad r = 0, 1, \ldots, k-1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Ниже приведен псевдокод алгоритма. На итерации \(i\) процесс \(rank\) выполняет \(2(k-1)\) коммуникационных операций – принимает и передает все ранее принятые блоки.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherRecKing(sbuf, scount, stype, rbuf, rcount, rtype, k)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  sblock = rank
+  for (dist = 1; dist &lt; size; dist = dist * k)
+    peer_upper_digits = floor(rank / (dist * k)) * (dist * k)
+    peer_lower_digits = rank % dist
+    for (r = 0; r &lt; k; r++)
+      peer = peer_upper_digits + r * dist + peer_lower_digits
+      if peer = rank then continue
+      sendp = rbuf + sblock * rcount * sizeof(rtype)
+      if rank &lt; peer then
+        recvp = rbuf + (sblock + dist) * rcount * sizeof(rtype)
+      else
+        recvp = rbuf + (sblock - dist) * rcount * sizeof(rtype)
+        sblock = sblock - dist
+      end if
+      SendRecv(sendp, dist * rcount, rtype, peer,
+               recvp, dist * rcount, rtype, peer)
+    end for
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения алгоритма</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(m\lambda\) – время копирования сообщения в буфер приема, два последних слагаемых – это время выполнения \(\log_2p\) операций SendRecv:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(\alpha+(k-1)m\beta) + (\alpha+(k-1)km\beta) + \ldots + (\alpha+(k-1)k^{\log_k(p) - 1}m\beta).\]
+</div>
+</div>
+<div class="paragraph">
+<p>Сложность по памяти \(O(1)\).</p>
+</div>
+<div class="paragraph">
+<p>По сравнению с алгоритмом рекурсивного удваивания обобщенный алгоритм при \(k &gt; 2\) выполняет меньше операций SendRecv, но для сообщений большего размера. В то же время передача большого блока может повлечь за собой дополнительные накладные расход – переключение на другой протокол обмена (рандеву), разбиение сообщения на большее число пакетов (кадров) канального уровня коммуникационной сети.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_рекурсивного_удваивания_для_произвольного_числа_процессов"><a class="anchor" href="#_алгоритм_рекурсивного_удваивания_для_произвольного_числа_процессов"></a>5.3. Алгоритм рекурсивного удваивания для произвольного числа процессов</h3>
+<div class="paragraph">
+<p>Рассмотрим версию алгоритма для произвольного числа процессов  <a href="#bib-rajeev2005-coll-mpich">[26]</a> . Ключевая идея – на каждой итерации цикла обменов определять процессы, которым не хватает пары для взаимодействий и передавать им недостающие данные.</p>
+</div>
+<div class="paragraph">
+<p>Опишем свойства гиперкубов, которые понадобятся нам для изложения шагов алгоритма. Гиперкуб размерности \(m\) состоит из \(2m\) гиперкубов размерности \(m - 1\), гиперкуб размерности \(m - 2\) состоит из гиперкубов размерности \(m - 3\) и т. д., отдельные вершины – это гиперкубы размерности 0 (0-кубы). На рис. <a href="#fig:allgather_rdbl_mcubes">1.2</a> 3-куб состоит из шести 2-кубов (плоскостей), 2-кубы состоят из четырех 1-кубов (прямых), 1D-куб образован двумя узлами.</p>
+</div>
+<div class="paragraph">
+<p>В рассматриваемом алгоритме на шаге \(i = 0, 1, \ldots, \log_2p - 1\) обмен выполняется между парами процессов всех \(i\)-кубов по ребрам вдоль измерения \(i\). <em>Корнем</em> (root) гиперкуба размерности \(m\) будем называть процесс, в котором сброшены младшие \(m\) бит.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[root = \lfloor rank / m \rfloor  m.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Другой способ вычисления корня \(m\)-куба для процесса \(rank\) – это применение операций поразрядного сдвига:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[root = (rank &gt;&gt; m) &lt;&lt; m.\]
+</div>
+</div>
+<div class="paragraph">
+<p>На шаге \(i\) процесс принимает сообщение начиная с блока <code>sblock</code> и передаёт начиная с <code>rblock</code>:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[sblock = (peer &gt;&gt; i) &lt;&lt; i, \quad rblock = (rank &gt;&gt; i) &lt;&lt; i.\]
+</div>
+</div>
+<div class="paragraph">
+<p>В конце каждой итерации основного цикла обменов процесс \(rank\) проверяет является ли удаленный \(i\)-куб полным, содержит \(2^i\) процессов</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[peer\_root + dist \le p.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Если удаленный куб не полный, значит в \(i\)-кубе текущего процесса \(rank\) присутствуют узлы, которым не хватило пары и требуется передать им недостающие блоки. В то же время в \(i\)-кубе текущего процесса \(ncompleted\) узлов имеют полный набор блоков для текущего шага \(i\)</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[ncompleted = p - rank\_root - dist.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Передача недостающих блоков выполняется алгоритмом <em>рекурсивного деления пополам</em> (recursive halving) – обмены выполняются в обратном порядке взаимодействия процессов – расстояние уменьшается в два раза. На каждой итерации рекурсивного деления процесс \(rank\) передает ранее полученные блоки процессу \(peer\) если выполняются два условия:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Процесс \(rank\) содержит полный набор блоков для шага \(i\):</p>
+<div class="stemblock">
+<div class="content">
+\[rank &lt; rank\_rh\_root + ncompleted;\]
+</div>
+</div>
+</li>
+<li>
+<p>Процессу \(peer\) не хватает блоков (\(peer \ge rank\_rh\_root + ncompleted\)).</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Количество передаваемых блоков может не равняться степени двойки, поэтому алгоритм отслеживает суммарное число блоков \(rcount\_total\), которые он содержит, и количество \(rcount\_last\) принятых блоков последней операцией приема. Функция GetRecvCount возвращает количество фактически принятых элементов типа \(rtype\). Ниже приведен псевдокод алгоритма.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherRecursiveDoubling(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  rcount_total = rcount         // Число блоков в буфере rbuf
+  i = 0
+  for (dist = 1; dist &lt; p; dist = dist * 2)
+    peer = rank xor dist
+    peer_root = (peer &gt;&gt; i) &lt;&lt; i   // Корень i-куба процесса peer
+    rank_root = (rank &gt;&gt; i) &lt;&lt; i   // Корень i-куба процесса rank
+    send_offset = rank_root * rcount * sizeof(rtype)
+    recv_offset = peer_root * rcount * sizeof(rtype)
+    if peer &lt; p then
+      SendRecv(rbuf + send_offset, rcount_total, rtype, peer,
+               rbuf + recv_offset, (p - peer_root) * rcount, rtype, peer, status)
+      // Определение числа принятых блоков
+      rcount_last = GetRecvCount(status, rtype)
+      rcount_total = rcount_total + rcount_last
+    end if
+    if peer_root + dist &gt; p then
+      // В удаленном i-кубе не хватает процессов
+      ncompleted = p - rank_root - dist
+      k = ilog2(dist)
+      offset = (rank_root + dist) * rcount * sizeof(rtype)
+      // Recursive halving: передача блоков процессам в i-кубе
+      for (d = dist / 2; d &gt; 0; d = d / 2)
+        peer = rank xor d
+        rank_rh_root = (rank &gt;&gt; k) &lt;&lt; k
+        if (peer &gt; rank) and (rank &lt; rank_rh_root + ncompleted)
+           and (peer &gt;= rank_rh_root + ncompleted)
+        then
+          Send(rbuf + offset, rcount_last, rtype, peer)
+        else if (peer &lt; rank) and (peer &lt; rank_rh_root + ncompleted)
+                and (rank &gt;= rank_rh_root + ncompleted)
+        then
+          Recv(rbuf + offset, (p - rank_root - dist) * rcount,
+               rtype, peer, status)
+               rcount_last = GetRecvCount(status, rtype)
+               rcount_total = rcount_total + rcount_last
+        end if
+        k = k - 1
+      end for
+    end if
+    i = i + 1
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:allgather_rdbl_p5">рис. 5.3</a> приведен пример для \(p = 5\) процессов.</p>
+</div>
+<div id="fig:allgather_rdbl_p5" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_rdbl_p5.svg" alt="allgather rdbl p5" width="55%">
+</div>
+<div class="title">Рис. 5.3. Схема обменов для \(p=5\) процессов.</div>
+</div>
+<div class="paragraph">
+<p>На итерациях 0 и 1 в обмене участвуют все процессы кроме четвертого, ему не хватает пары. На шаге \(i=2\) \((dist=4)\) процесс 0 запускает передачу рекурсивным делением одного блока, полученного от процесса 5, узлам 2 и 1. Далее, процесс 2, получив блок, передает его узлу 3.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм выполняет \(\lceil\log_2 p\rceil\) операций SendRecv, а число операций Send или Recv на итерациях рекурсивного деления зависит от числа процессов, недостающих до полной степени двойки. Наибольшее число операций выполняется при количестве процессов \(p = 2^k + 1\). В этом случае процесс 0 выполняет \(\lceil\log_2 p\rceil\) операций SendRecv и \(\lfloor \log_2 p\rfloor\) отдельных операций Send или Recv. При числе процессов не равном степени двойки время выполнения алгоритма не превышает следующей оценки</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[m\lambda + (\lceil\log_2 p\rceil + \lfloor\log_2 p\rfloor)\alpha + (2^{\lceil\log_2 p\rceil}-1)m\beta.\]
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_рекурсивного_деления_пополам"><a class="anchor" href="#_алгоритм_рекурсивного_деления_пополам"></a>5.4. Алгоритм рекурсивного деления пополам</h3>
+<div class="paragraph">
+<p>Алгоритм <em>рекурсивного деления пополам</em> (recursive halving) работает только для числа процессов равного степени двойки \(p = 2^k\). В отличие от алгоритма рекурсивного удваивания в этом алгоритме на каждом шаге расстояние между процессами сокращается в два раза (уменьшается модуль разности между их номерами), а размер сообщений увеличивается. Такая последовательность взаимодействия процессов имеет преимущества если время передачи сообщения между процессами возрастает с увеличением модуля разности между их номерами. Например, если процессы находятся на процессорных ядрах значительно разнесенных в топологии вычислительной системы.</p>
+</div>
+<div class="paragraph">
+<p>На первом шаге каждый процесс \(rank\) копирует содержимое буфера отправки в блок \(rank\) буфера приема. На итерации \(i = 0, 1, \ldots, \log_2(p) - 1\) процесс \(rank\) передает и принимает \(2^i\) блоков от процесса \(peer\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[peer = rank~\mathbin{\text{xor}}~2^{k - i - 1}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Рассмотрим возможные варианты реализации обмена сообщениями на итерациях основного цикла.</p>
+</div>
+<div class="paragraph">
+<p>Вариант 1. На каждой итерации процесс передает все имеющиеся у него блоки. В таком случае из-за экспоненциально убывающего расстояния процессы получают/передают группы несмежных блоков. Для таких обменов на каждой итерации можно создавать производный тип данных, описывающий несмежное расположение блоков в памяти (индексный тип <code>MPI_Type_indexed</code>). Например, на <a href="#fig:allgather_rhlv_p8_strided">рис. 5.4</a> (\(dist=2\)) процесс 0 принимает от процесса 2 одной операцией два несмежных блока – 2 и 6, а на заключительной итерации принимает от процесса 1 блоки 1, 3, 5 и 7.</p>
+</div>
+<div id="fig:allgather_rhlv_p8_strided" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_rhlv_p8_strided.svg" alt="allgather rhlv p8 strided" width="65%">
+</div>
+<div class="title">Рис. 5.4. Шаги алгоритма рекурсивного деления пополам с обменом группами несмежных блоков (\(p = 8\)).</div>
+</div>
+<div class="paragraph">
+<p>Вариант 2. Чтобы избежать обмены группами несмежных блоков можно ввести логическую перенумерацию процессов и выполнить предварительный обмен исходными блоками. Процесс вычисляет свой новый номер \(vrank\) путем инвертирования порядка битов в его исходном номере (зеркальное отражение, bit reversal). После чего процесс \(rank\) и \(vrank\) обмениваются своими блоками для сохранения соответствия данных новым номерам процессов. Например, на <a href="#fig:allgather_rhlv_p8">рис. 5.5</a> процессы получили следующие новые номера \(vrank\):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>процесс \(1=001_2\), \(vrank = 4 = 100_2\);</p>
+</li>
+<li>
+<p>процесс \(3=011_2\), \(vrank = 6 = 110_2\);</p>
+</li>
+<li>
+<p>процесс \(4=100_2\), \(vrank = 1 = 001_2\);</p>
+</li>
+<li>
+<p>процесс \(6=110_2\), \(vrank = 3 = 011_2\).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>У процессов 0, 2, 5, 7 исходный номер совпадает с инвертированным.</p>
+</div>
+<div id="fig:allgather_rhlv_p8" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_rhlv_p8.svg" alt="allgather rhlv p8" width="65%">
+</div>
+<div class="title">Рис. 5.5. Шаги алгоритма рекурсивного деления пополам с перенумерацией процессов (\(p = 8\)).</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherRecHalvingRenumerate(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype,
+        sbuf, scount, stype)
+  end if
+  vrank = mirror_perm(rank)  // Инвертирование порядка битов
+  if rank != vrank then
+    // Обмен блоками (новая нумерация процессов)
+    SendRecv(rbuf + rank * rcount * sizeof(rtype), count, rtype, vrank,
+             rbuf + vrank * rcount * sizeof(rtype), count, rtype, vrank)
+  end if
+  sblock = vrank
+  blocks = 1
+  for (dist = commsize / 2; dist &gt;= 1; dist = dist / 2)
+    peer = rank xor dist
+    vpeer = mirror_perm(peer)
+    sendp = rbuf + sblock * rcount * sizeof(rtype)
+    if vrank &lt; vpeer then
+      recvp = rbuf + (sblock + blocks) * rcount * sizeof(rtype)
+    else
+      recvp = rbuf + (sblock - blocks) * rcount * sizeof(rtype)
+      sblock = sblock - blocks
+    end if
+    SendRecv(sendp, blocks * rcount * sizeof(rtype), rtype, peer,
+             recvp, blocks * rcount, rtype, peer)
+    blocks = blocks * 2
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Количество коммуникационных операций в каждом процессе логарифмически зависит от \(p\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = m\lambda + (1 + \log_2(p))\alpha + pm\beta,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(m\lambda\) – время копирования сообщения в буфер приема, а два последних слагаемых – время предварительного обмена блоками после перенумерации процессов и время выполнения \(\log_2p\) операций SendRecv.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм рекурсивного деления пополам можно обобщить на случай произвольного основания \(k\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[2 \le k \le p.\]
+</div>
+</div>
+<div class="paragraph">
+<p>В обобщенной версии расстояние между процессами сокращается на каждой итерации в \(k\) раз, а размер сообщений увеличивается. Алгоритм работает только для числа процессов равного степени \(k\). Время выполнения алгоритма</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = m\lambda + (1 + (k-1)\log_k(p))\alpha + pm\beta.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Читателю предлагается самостоятельно построить версию алгоритма для произвольного основания \(k\).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_брука"><a class="anchor" href="#_алгоритм_брука"></a>5.5. Алгоритм Брука</h3>
+<div class="paragraph">
+<p>Алгоритм поддерживает произвольное число процессов, но требует перестановки \(p\) сообщений в буфере приема в конце своей работы  <a href="#bib-Bruck97">[29]</a> . На каждой итерации алгоритма расстояние между номерами взаимодействующих процессов и размер передаваемых сообщений экспоненциально возрастают (удваиваются).</p>
+</div>
+<div class="paragraph">
+<p>На первом шаге каждый процесс \(rank\) копирует содержимое буфера отправки в блок 0 буфера приема. Далее в цикле процессы обмениваются блоками, которые они содержат в буфере \(rbuf\). Здесь и далее <em>блок</em> – это сообщение из \(rcount\) элементов типа \(rtype\). На итерации \(i\) процесс \(rank\) передает все ранее принятые блоки процессу</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(rank - 2^i + p) \mathbin{\%} p\]
+</div>
+</div>
+<div class="paragraph">
+<p>и принимает блоки от процесса</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(rank + 2^i) \mathbin{\%} p,  \quad i = 0, 1, \ldots, \lceil \log_2 p \rceil - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>На каждой итерации количество передаваемых/принимаемых блоков удваивается. Если число процессов не равняется степени двойки, то на последней итерации обмен выполняется оставшимися \(p - 2^i\) блоками. На <a href="#fig:allgather_bruck_p8">рис. 5.6</a> показаны шаги алгоритма для восьми процессов.</p>
+</div>
+<div class="paragraph">
+<p>После выполнения фазы обмена блоки в буфере приема процесса \(rank\) размещены с циклическим смещением на \(rank\) позиций – в блоке 0 находятся данные процесса \(rank\), в блоке 1 данные процесса \(rank + 1\) и т. д., в блоке \(p-1\) данные процесса \((rank - 1 + p) \mathbin{\%} p\). Для восстановления канонического порядка следования блоков выполняется их перестановка. Для этого все процессы, кроме нулевого, создают временный буфер и выполняют при помощи копирования в него перестановку двух непрерывных частей буфера.</p>
+</div>
+<div class="paragraph">
+<p>Структура обменов объясняется тем, что каждый процесс выступает в роли корня биномиального дерева для операции Gather (вызовы recv) и корнем биномиального дерева Bcast (операции send).</p>
+</div>
+<div id="fig:allgather_bruck_p8" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_bruck_p8.svg" alt="allgather bruck p8" width="55%">
+</div>
+<div class="title">Рис. 5.6. Шаги алгоритма Брука для \(p=8\) процессов.</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherBruck(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование sbuf в блок 0 буфера приема
+    Copy(rbuf, rcount, rtype, sbuf, scount, stype)
+  else if rank &gt; 0 then
+    Copy(rbuf, rcount, rtype, rbuf + rank * rcount * sizeof(rtype)
+  end if
+  nblocks = 1
+  for (dist = 1; dist &lt; size; dist = dist * 2)
+    recvfrom = (rank + dist) % size
+    sendto = (rank - dist + size) % size
+    rbuf_offset = rbuf + dist * rcount * sizeof(rtype)
+    if dist &lt;= size / 2 then
+      nblocks = dist
+    else
+      nblocks = size - dist
+    end if
+    SendRecv(rbuf, nblocks * rcount, rtype, sendto,
+             rbuf_offset, nblocks * rcount, rtype, recvfrom)
+  end for
+  // Циклический сдвиг блоков в буфере на rank позиций
+  if rank &gt; 0 then
+    tmpbuf = AllocMem((size - rank) * rcount * sizeof(rtype))
+    // Копирование из rbuf в tmpbuf
+    Copy(tmpbuf, (size - rank) * rcount * sizeof(rtype), rbuf)
+    Copy(rbuf, rank * rcount * sizeof(rtype),
+         rbuf + (size - rank) * rcount * sizeof(rtype))
+    Copy(rbuf + rank * rcount * sizeof(rtype),
+         (size - rank) * rcount * sizeof(rtype), tmpbuf)
+  end if
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения алгоритма</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = (p+1)m\lambda + \lceil\log_2 p\rceil\alpha + (p-1)m\beta.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Копирование сообщения \(sbuf\) в буфер приема и перестановка \(p\) блоков выполняется за время \(m\lambda+pm\lambda=(p+1)m\lambda\). Количество коммуникационных операций в каждом процессе равно \(\lceil\log_2 p\rceil\). На каждой итерации процесс выполняет прием и передачу сообщений SendRecv, а разность между номерами взаимодействующих процессов и размер сообщения удваиваются. Поэтому суммарное время на коммуникации включает прием и передачу \(1,2, 4, \ldots,2^{\lfloor\log_2 p\rfloor-1}\) блоков и остатка из \(p-2^{\lfloor\log_2 p\rfloor -1}\) блоков:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+  &amp;\left(\alpha+m\beta + \alpha+2m\beta + \ldots + \alpha+2^{\lfloor\log_2 p\rfloor-1}m\beta\right) + \\
+  &amp;\left(\alpha + \left(p-2^{\lfloor\log_2 p\rfloor-1}\right)m\beta\right) = \lceil\log_2 p\rceil\alpha + (p-1)m\beta.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Сложность алгоритма по памяти \(O(p)\). Очевидно, что выделять память для \(tmpbuf\) можно по размеру меньшей из двух частей буфера приема.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_обобщение_алгоритма_брука"><a class="anchor" href="#_обобщение_алгоритма_брука"></a>5.6. Обобщение алгоритма Брука</h3>
+<div class="paragraph">
+<p>В исходной версии алгоритма модуль разности между процессами увеличивается на каждой итерации в два раза – растет как показательная функция с основанием 2. Рассмотрим обобщение алгоритма Брука для произвольного основания \(2 \le k \le p\).</p>
+</div>
+<div class="paragraph">
+<p>На каждой итерации \(i = 0, 1, \ldots, \lceil\log_k p\rceil-1\) расстояние между процессами и количество передаваемых блоков увеличивается в \(k\) раз. Каждый процесс является корнем \(k\)-номиального дерева для операции Gather (для вызовов recv) и корнем \(k\)-номиального дерева Bcast (для send). Номера процессов трактуются как числа, записанные в системе счисления с основанием \(k\). В каждом разряде номера процесса может стоять цифра из множества \(\{0, 1, \ldots, k - 1\}\). Соответственно, для процесса \(rank\) на расстоянии \(k^i\) от него находятся процессы:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[rank + 1\cdot2^i, \quad rank + 2\cdot2^i, \quad \ldots, \quad rank + (k-1)\cdot2^i.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Ниже приведен псевдокод алгоритма. На итерации \(i\) процесс \(rank\) выполняет \(2(k-1)\) коммуникационных операций – передает все ранее принятые блоки процессу</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(rank - j\cdot k^i + p) \mathbin{\%} p\]
+</div>
+</div>
+<div class="paragraph">
+<p>и принимает блоки от процесса</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(rank + j\cdot k^i) \mathbin{\%} p, \quad j = 1, 2, \ldots, k - 1.\]
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherBruckRadix(sbuf, scount, stype, rbuf, rcount, rtype, k)
+  if rank = 0 then
+    tmpbuf = rbuf
+  else
+    tmpbuf = AllocMem(size * rcount * sizeof(rtype))
+  end if
+  if sbuf != MPI_IN_PLACE then
+    // Копирование sbuf в блок 0 временного буфера
+    Copy(tmpbuf, rcount, rtype, sbuf, scount, stype)
+  else if rank &gt; 0 then
+    Copy(tmpbuf, rcount, rtype,
+         rbuf + rank * rcount * sizeof(rtype), rcount, rtype)
+  end if
+  nsteps = ceil(ln(size) / ln(k))
+  pofk = false
+  if pow(k, nsteps) = size then
+    pofk = true  // Число процессов -- степень числа k
+  end if
+  dist = 1
+  for (i = 0; i &lt; nsteps; i++)
+    for (j = 1; j &lt; k; j++)
+      if dist * j &gt;= size then break
+      sendto = (rank - dist * j + size) % size
+      recvfrom = (rank + dist * j) % size
+      count = rcount * dist
+      if (i = nsteps - 1) and (pofk = false) then
+        // Число блоков на последней итерации
+        left_count = rcount * (size - dist * j)
+        if j = k - 1 then
+          count = left_count
+        else
+          count = min(count, left_count)
+        end if
+      end if
+      SendRecv(tmpbuf, count, rtype, sendto,
+               tmpbuf + j * rcount * dist * sizeof(rtype), count, rtype, recvfrom)
+    end for
+    dist = dist * k
+  end for
+  if rank &gt; 0 then    // Циклический сдвиг блоков
+    Copy(rbuf, rank * rcount * sizeof(rtype),
+         tmpbuf + (size - rank) * rcount * sizeof(rtype))
+    Copy(rbuf + rank * rcount * sizeof(rtype),
+         (size - rank) * rcount * sizeof(rtype), tmpbuf)
+  end if
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения алгоритма при числе процессов равном степени числа \(k\) равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = (p+1)m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta.\]
+</div>
+</div>
+<div class="paragraph">
+<p>При числе процессов не равном степени \(k\) время выполнения принимает вид:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = (p+1)m\lambda + (k-1)\lceil\log_k p\rceil \alpha + \left(k^{\lceil\log_k p\rceil}-1\right)m\beta.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Число операций SendRecv линейно-логарифмически зависит от \(k\), а время на передачу всех блоков имеет линейную зависимость от \(p\).</p>
+</div>
+<div class="paragraph">
+<p>При \(k &gt; 2\) максимальное количество блоков (размер сообщения), которое предается за одну операцию Send может быть меньше, чем в классическом алгоритме (\(k=2\)). Это влияет на время выполнения, если для сообщений больших размеров операции SendRecv переключаются на относительно медленный протокол или имеются ограничения по памяти на предельный размер передаваемого сообщения. В таком случае целесообразно выбирать \(k &gt; 2\).</p>
+</div>
+<div class="paragraph">
+<p>Оценим наибольший размер сообщения, передаваемого между процессами для произвольного \(k\). На последней итерации число передаваемых блоков за одну операцию SendRecv может быть не равно степени числа \(k\) (при \(p \neq k^m\)), поэтому наибольшее количество блоков передается на предпоследнем шаге или последнем. На предпоследнем шаге передается \(u = k^{\lfloor\log_k p\rfloor-1}\) блоков. На последнем шаге остается \(p - k^{\lfloor \log_k p\rfloor}\) блоков. Если остаток меньше чем \(k^{\lfloor \log_k p\rfloor}\), то он передается целиком, иначе частями по \(k^{\lfloor \log_k p\rfloor}\) блоков. Следовательно, на последнем шаге наибольшее число блоков \(v\) есть</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[v =
+\begin{cases}
+    p-k^{\lfloor \log_k p\rfloor}, \quad &amp;\text{если} \, p-k^{\lfloor \log_k p\rfloor} &lt; k^{\lfloor \log_k p\rfloor}, \\
+    k^{\lfloor \log_k p \rfloor}, \quad &amp;\text{иначе}. \,  \\
+\end{cases}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Тогда наибольшее количество блоков \(z\), передаваемых за одну операцию Send/Recv:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[z = \max(u, v) = \left(k^{\lfloor\log_k p\rfloor-1}, v\right), \quad  k^{\lfloor\log_k p\rfloor-1} \le z \le k^{\lfloor\log_k p\rfloor}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Полученные оценки позволяют найти для заданного числа процессов \(p\) значение \(k_{\text{min}}\), при котором наибольший размер сообщения (количество блоков), передаваемых за одну операцию Send/Recv, будет минимальным. Используем полученную оценку сверху для наибольшего количество блоков \(z \le k^{\lfloor\log_k p\rfloor}\). Нас интересует наименьшее значение \(k\), при котором \(\lfloor \log_k p \rfloor = 1\). Опустим функцию округления и найдем значение \(k\) из выражения \(\log_k p = 2\). Откуда получаем приближенное значение</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[k_{\text{min}} = \lceil \sqrt{p} \rceil.\]
+</div>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:allgather_bruckk_p128">рис. 5.7</a> для \(p = 128\) показано максимальное количество блоков \(z\), передаваемых за одну операцию SendRecv, при выборе различных значений \(k\). При \(k = \lceil\sqrt{128}\rceil=11\) размер наибольшего сообщения будет минимальным среди всех \(k\), а именно будет равен <code>11 * sizeof(rtype) * rcount</code>.</p>
+</div>
+<div id="fig:allgather_bruckk_p128" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather-bruck-k-p128.svg" alt="allgather bruck k p128" width="40%">
+</div>
+<div class="title">Рис. 5.7. Максимальное количество блоков \(z\), передаваемых за одну операцию Send/Recv (\(p=128\)).</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_sparbit"><a class="anchor" href="#_алгоритм_sparbit"></a>5.7. Алгоритм Sparbit</h3>
+<div class="paragraph">
+<p>В алгоритме Sparbit  <a href="#bib-Loch2021SparbitAN">[63]</a> процессы взаимодействуют в порядке противоположном алгоритму Брука: на расстоянии \(2^{\lceil \log_2 p\rceil - 1}, \ldots, 2, 1\). Алгоритм опирается на предположение, что чем больше расстояние между процессами (модуль разности между их номерами), тем больше времени требуется на обмен информацией. В частности, это справедливо при последовательном распределении процессов по ядрам многопроцессорных узлов. В алгоритме Брука с увеличением расстояния между процессами растёт и количество передаваемых за одну операцию блоков. Очевидно, что если изменить порядок на противоположный, то большими сообщениями будут обмениваться процессы находящиеся на меньшем расстоянии. Это ключевая идея алгоритма Sparbit. Рассмотрим его основные шаги.</p>
+</div>
+<div class="paragraph">
+<p>Каждый процесс \(i\) – корень биномиального дерева широковещательной передачи своего сообщения остальным процессам (Bcast). Следовательно, каждый процесс участвует в выполнении \(p\) широковещательных передач – член \(p\) биномиальных деревьев. В своём дереве процесс является корнем, в половине остальных деревьев он играет роль внутреннего узла, а в остальных деревьях – лист. Каждый процесс выполняет \(\lceil \log_2 p\rceil\) итераций. В основном цикле расстояние между процессами уменьшается в порядке \(2^{\lceil \log_2 p\rceil - 1}, \ldots, 2, 1\). На каждой итерации процесс передает сообщение в своем биномиальном дереве и выполняет передачу или прием сообщений, в соответствии с его ролями в биномиальных деревьях других процессов. Процесс передает все блоки, которые у него имеются, за исключением полученных через дерево, в котором процесс является листом. На  <a href="#fig:allgather_sparbit_p5_trees">рис. 5.8</a>, <a href="#fig:allgather_sparbit_p5">рис. 5.9</a> процесс 0 на первом шаге передает сообщение процессу 4 и выполняет прием от процесса 1 (является листом в дереве процесса 1). На втором шаге процесс 0 передает свое сообщение процессу 2 и принимает от процесса 3 (внутренний узел в дереве процесса 3). На шаге три процесс 0 выполняет передачу процессу 1 своего сообщения и сообщения, полученного от процесса 3.</p>
+</div>
+<div class="paragraph">
+<p>Заметим, в отличие от алгоритма Брука, алгоритм Sparbit не объединяет блоки для отправки – передает несколько сообщений длины \(m\). Соответственно, он выполняет большее число коммуникационных операций, но для сообщений фиксированного размера \(m\).</p>
+</div>
+<div id="fig:allgather_sparbit_p5_trees" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_sparbit_p5_trees.svg" alt="allgather sparbit p5 trees" width="50%">
+</div>
+<div class="title">Рис. 5.8. Каждый из пяти процессов – корень биномиального дерева операции Bcast.</div>
+</div>
+<div id="fig:allgather_sparbit_p5" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_sparbit_p5.svg" alt="allgather sparbit p5" width="50%">
+</div>
+<div class="title">Рис. 5.9. Шаги алгоритма Sparbit для пяти процессов (серым цветом показаны принятые на текущем шаге блоки).</div>
+</div>
+<div class="paragraph">
+<p>В общем случае каждый процесс выполняет \((p-1)\) операций Send и \((p-1)\) операций Recv для сообщений длины \(m\) байт. Число операций \(p-1\) соответствует количеству ребер в биномиальном дереве из \(p\) процессов. Время выполнения алгоритма:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = m\lambda + (p-1)\alpha + (p-1)m\beta.\]
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_кольцевой_алгоритм"><a class="anchor" href="#_кольцевой_алгоритм"></a>5.8. Кольцевой алгоритм</h3>
+<div class="paragraph">
+<p>Процессы логически выстраиваются в кольцо (ring), по которому за \(p-1\) шагов ретранслируют сообщения. Процесс \(rank\) одновременно принимает блок от процесса \((rank - 1 + p) \mathbin{\%} p\) и передает процессу \((rank + 1) \mathbin{\%} p\) свой текущий блок. Ниже приведен псевдокод. Переменная \(block\) содержит номер блока для отправки, а \(blocknext\) – номер блока для приема, он будет отправлен на следующем шаге. Время выполнения алгоритма линейно зависит от числа процессов:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t = m\lambda + (p-1)\alpha + (p-1)m\beta,\]
+</div>
+</div>
+<div class="paragraph">
+<p>Алгоритм обладает хорошей пространственной локализацией – расстояние между взаимодействующими процессами равно единице, что может содействовать использованию разделяемой памяти вычислительного узла при последовательном размещении процессов на его процессорных ядрах. На <a href="#fig:allgather_ring_p4">рис. 5.10</a> показаны шаги алгоритма для \(p=4\).</p>
+</div>
+<div id="fig:allgather_ring_p4" class="imageblock text-center">
+<div class="content">
+<img src="figures/allgather_ring_p4.svg" alt="allgather ring p4" width="40%">
+</div>
+<div class="title">Рис. 5.10. Шаги кольцевого алгоритма для \(p = 4\) процессов (серым цветом показаны принятые на текущем шаге блоки).</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm AllgatherRing(sbuf, scount, stype, rbuf, rcount, rtype)
+  if sbuf != MPI_IN_PLACE then
+    // Копирование сообщение из sbuf в буфер приема rbuf
+    Copy(rbuf + rank * rcount * sizeof(rtype), rcount, rtype, sbuf, scount, stype)
+  end if
+  prev = (rank - 1 + size) % size
+  next = (rank + 1) % size
+  block = rank;
+  nextblock = prev
+  for (i = 1; i &lt; size; i++)
+    psend = rbuf + block * rcount * rtype_size
+    precv = rbuf + blocknext * rcount * rtype_size
+    SendRecv(psend, rcount, rtype, next, precv, rcount, rtype, prev)
+    block = nextblock
+    nextblock = (nextblock - 1 + size) % size
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Существует модификация кольцевого алгоритма  <a href="#bib-Faraj2005Allgather">[31]</a> для сетей на базе коммутаторов, в которой процессы получают новые номера так, чтобы обмены между соседями оказались локализованы в пределах общего коммутатора.</p>
+</div>
+<div class="paragraph">
+<p>В рассмотренном кольцевом алгоритме размер передаваемого сообщения всегда одинаков – \(count\) элементов типа \(rtype\). В версии алгоритма известной как "neighbor exchange" на каждой из \(p / 2\) итераций по кольцу передается сообщение из двух смежных блоков длины \(2\cdot count\)  <a href="#bib-Chen2005Allgather">[32]</a> .</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_обзор_алгоритмов"><a class="anchor" href="#_обзор_алгоритмов"></a>5.9. Обзор алгоритмов</h3>
+<div class="paragraph">
+<p>В <a href="#tab:allgather_algs">табл. 5.1</a> перечислены рассмотренные в этом разделе алгоритмы и оценки их вычислительной сложности. Для каждого алгоритма показаны ограничения на число процессов, изменения расстояний между процессами в ходе выполнения обменов (модуля разности между их номерами), а также размеры сообщений операций Send/Recv.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Таблица 5.1. Алгоритмы операции Allgather</caption>
+<colgroup>
+<col style="width: 18.1818%;">
+<col style="width: 9.0909%;">
+<col style="width: 18.1818%;">
+<col style="width: 18.1818%;">
+<col style="width: 36.3637%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Алгоритм</th>
+<th class="tableblock halign-left valign-top">Число процессов</th>
+<th class="tableblock halign-left valign-top">Расстояние между процессами</th>
+<th class="tableblock halign-left valign-top">Размер сообщения</th>
+<th class="tableblock halign-left valign-top">Время выполнения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Recursive doubling</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(m \cdot 2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\lambda + \log_2(p)\alpha + (p-1)m\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Обобщенный алгоритм Recursive doubling</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(k^n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(k^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(m \cdot k^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Recursive halving</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">убывает как \(2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(m \cdot 2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\lambda + (1+\log_2(p))\alpha + pm\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Обобщенный алгоритм Recursive halving</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(k^n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">убывает как \(k^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(m \cdot k^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\lambda + (1+(k-1)\log_k(p))\alpha + pm\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Алгоритм Брука</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">без ограничений</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(m \cdot 2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\((p+1)m\lambda + \lceil\log_2 p\rceil\alpha + (p-1)m\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Обобщенный алгоритм Брука</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">без ограничений</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(k^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">растет как \(m \cdot k^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\((p+1)m\lambda + (k-1)\log_k(p)\alpha + (p-1)m\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sparbit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">без ограничений</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">убывает как \(2^i\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\lambda + (p-1)\alpha + (p-1)m\beta\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ring</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">без ограничений</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\lambda + (p-1)\alpha + (p-1)m\beta\)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="ch:ch_reduce"><a class="anchor" href="#ch:ch_reduce"></a>6. Корневая редукция Reduce</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Reduce относится к классу информационно-вычислительных операций. Помимо коммуникаций включает вычисления заданной бинарной операции на процессорных ядрах. Коммуникационная часть соответствует трансляционному обмену типа "все-одному" (all-to-one).</p>
+</div>
+<div class="paragraph">
+<p>Операция Reduce поэлементно вычисляет результат заданной бинарной операции \(op\) для буферов отправки \(sbuf\) всех процессов и записывает результат в буфер приема \(rbuf\) корневого процесса \(root\). Операция вызывается всеми процессами группы коммуникатора \(comm\) с указанием одинаковых значений параметров \(count\), \(datatype\), \(op\), \(root\) и \(comm\):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">MPI_Reduce(sbuf, rbuf, count, datatype, op, root, comm)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Каждый процесс передает в функцию адрес буфера передачи \(sbuf\), содержащий \(count\) элементов типа \(datatype\). Его содержимое после выполнения операции остается без изменения. Корневой процесс \(root\) записывает результат операции в свой локальный буфер приема \(rbuf\), также содержащий \(count\) элементов типа \(datatype\). Буфер \(rbuf\) является значимым только на стороне корневого процесса, остальные процессы могут игнорировать его.</p>
+</div>
+<div class="paragraph">
+<p>Результат операции Reduce – комбинация соответствующих элементов буферов отправки \(p\) процессов при помощи заданной ассоциативной бинарной операции \(\otimes\). Формально, элемент \(j = 0, 1, \ldots, count - 1\) буфера приема \(rbuf[j\)] корневого процесса будет содержать следующее значение:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[rbuf[j] = sbuf_0[j] \otimes sbuf_1[j] \otimes \ldots \otimes sbuf_{p-1}[j],\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(sbuf_i[j\)] – элемент \(j\) буфера отправки процесса \(i \in \{0, 1, \ldots p - 1\}\).</p>
+</div>
+<div class="paragraph">
+<p>Стандарт MPI требует, чтобы переданная бинарная операция обладала свойствами <em>ассоциативности</em> и, факультативно, <em>коммутативности</em>. Все предопределенные в стандарте операции считаются ассоциативными и коммутативными (MPI_SUM, MPI_PROD и др.). Стандарт позволяет создавать пользовательские ассоциативные бинарные операции и указывать являются ли они коммутативными.</p>
+</div>
+<div class="paragraph">
+<p>Логический порядок вычисления результата редукции должен определяться только номерами процессов. В частности, итоговый результат не должен зависеть от распределения процессов по процессорным ядрам вычислительной системы.</p>
+</div>
+<div class="paragraph">
+<p>Перейдем к рассмотрению алгоритмов редукции. Начнем с простейшего.</p>
+</div>
+<div class="sect2">
+<h3 id="reduce_linear"><a class="anchor" href="#reduce_linear"></a>6.1. Линейный алгоритм</h3>
+<div class="paragraph">
+<p><em>Линейный алгоритм</em> корневой редукции (linear reduce, flat tree reduce) относится к простейшим и на практике применяется для небольшого числа процессов или при отсутствии возможности использовать более эффективные алгоритмы для некоммутативных бинарных операций. В алгоритме не применяются параллельное вычисление процессами промежуточных результатов редукции и одновременная передача сообщений между ними. Название алгоритма обусловлено линейной зависимостью времени его выполнения от числа процессов.</p>
+</div>
+<div class="paragraph">
+<p>В данном алгоритме корневой процесс последовательно выполняет прием сообщений от всех процессов и на каждом шаге вычисляет результат ассоциативной бинарной операции для принятого и текущего сообщений. Для формирования корректного результата для некоммутативных операций прием сообщений от ветвей выполняется в следующем порядке: \(p - 1, p - 2, \ldots, 0\). В этом же порядке осуществляется вычисление результата заданной ассоциативной бинарной операции \(\otimes\). Если обозначить буфер отправки процесса \(i\) через \(s_i\), то конечный результат редукции в корневом процессе будет иметь вид:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[s_0 \otimes (s_1 \otimes (\otimes \cdots \otimes (s_{p-3} \otimes (s_{p-2} \otimes s_{p-1})))).\]
+</div>
+</div>
+<div class="paragraph">
+<p>В последнем выражении скобками показан порядок выполнения локальных редукций корневым процессом (вычисления бинарной операции).</p>
+</div>
+<div class="paragraph">
+<p>В качестве корневого может быть задан любой из \(p\) процессов. Если номер корневого процесса меньше \(p - 2\), то для обеспечения корректного порядка вычисления бинарной операции корень сперва принимает сообщения от процессов \(p-1\) и \(p-2\), а затем вычисляет результат операции \(s_{p-2} \otimes s_{p-1}\). Далее принимает сообщение от процесса \(p-3\) и вычисляет результат бинарной операции от принятого сообщения и текущего: \(s_{p-3} \otimes (s_{p-2} \otimes s_{p-1})\), и т. д. На <a href="#fig:reduce_linear">рис. 6.1</a> показана схема обменов алгоритма для случая 8 процессов. Важно отметить, что вычислениями результатов бинарной операции занимается только корневой процесс.</p>
+</div>
+<div id="fig:reduce_linear" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_linear.svg" alt="reduce linear" width="28%">
+</div>
+<div class="title">Рис. 6.1. Дерево обменов линейного алгоритма редукции: \(p = 8\), \(root = 0\).</div>
+</div>
+<div class="paragraph">
+<p>Порядок локальных редукций в процессе 0:<br>
+Шаг 1. \(rbuf = s_6 \otimes s_7\).<br>
+Шаг 2. \(rbuf = s_5 \otimes (s_6 \otimes s_7)\).<br>
+Шаг 3. \(rbuf = s_4 \otimes (s_5 \otimes (s_6 \otimes s_7))\).<br>
+\(\cdots\)<br>
+Шаг 7. \(rbuf = s_0 \otimes (s_1 \otimes \cdots (s_6 \otimes s_7))\).</p>
+</div>
+<div class="paragraph">
+<p>Псевдокод линейного алгоритма ReduceLinear приведен для числа процессов \(p &gt; 1\). Алгоритм применим как для коммутативных, так и некоммутативных бинарных операций. Некорневые процессы выполняют одну передачу своего буфера отправки и завершают работу. Корневой процесс выполняет \(p - 1\) приемов сообщений и столько же локальных редукций. Последние реализуются процедурой ReduceLocal. Для приема сообщений корневой процесс формирует в памяти временный буфер \(tempbuf\) длинной \(count\) элементов. На каждом шаге основного цикла переменная \(leftbuf\) указывает на буфер текущего принятого сообщения либо на буфер передачи \(sbuf\) (шаг, на котором корень принимает сообщение от самого себя). Результат редукции всегда помещается в буфер \(rbuf\). Следует обратить внимание, если корневым является процесс \(p - 1\), то перед выполнением приемов сообщений он дополнительно выполняет копирование своего буфера отправки в буфер приема. Таким образом, перед выполнением главного цикла в \(rbuf\) всегда находится сообщение процесса \(p - 1\).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReduceLinear(sbuf, rbuf, count, type, op, root, comm)
+  if rank != root then
+    Send(sbuf, count, type, root)
+    return                        // Некорневые процессы выбывают из алгоритма
+  end if
+  if root = p - 1 then                              // Корневой процесс
+    Copy(sbuf, count, type, rbuf, count, type)      // Копирование sbuf в rbuf
+  else
+    Recv(rbuf, count, type, p - 1)
+  end if
+  tempbuf = AllocMem(count * sizeof(type))
+  for (i = p - 2; p &gt;= 0; p--)
+    leftbuf = sbuf
+    if i != root then
+      Recv(tempbuf, count, type, i)
+      leftbuf = tempbuf
+    end if
+    ReduceLocal(leftbuf, rbuf, count, type, op)     // rbuf = leftbuf &lt;op&gt; rbuf
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReduceLocal(inbuf, inoutbuf, count, type, op)
+  for (i = 0; i &lt; count; i++)
+    // Поэлементное вычисление результата бинарной операции
+    inoutbuf[i] = inbuf[i] op inoutbuf[i]
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Анализ времени выполнения алгоритма в модели Хокни</strong> (latency-bandwidth). Время его работы зависит от размера \(m\) сообщения (от числа \(count\) элементов в буфере передачи), числа процессов \(p\), а также номера корневого процесса \(root\). Время выполнения всего алгоритма – наибольшее из времени выполнения \(p\) процессов. Некорневые процессы выполняют передачу своего сообщения корню и завершают работу. Очевидно, что наибольшим временем работы характеризуется корневой процесс, который после получения последнего сообщения выполняет его редукцию.</p>
+</div>
+<div class="paragraph">
+<p>Перед выполнением основного цикла корень помещает в буфер \(rbuf\) сообщение процесса \(p - 1\). В зависимости от выбора корневого процесса последнее реализуется либо передачей сообщения (при \(root &lt; p - 1\)), либо его копированием из буфера в буфер (при \(root = p-1\)). Рассмотрим эти два случая подробнее.</p>
+</div>
+<div class="paragraph">
+<p><strong>Случай 1</strong>. Если корневым выбран процесс с номером \(p - 1\), то перед выполнением основного цикла он выполняет копирование своего сообщения из буфера отправки в буфер приема за время \(m\lambda\). После этого выполняет \(p - 1\) приемов сообщений и локальных редукций. Каждая локальная редукция занимает \(m\gamma\) единиц времени.</p>
+</div>
+<div class="paragraph">
+<p><strong>Случай 2</strong>. Если корневым выбран процесс с номером меньше \(p - 1\), то сперва он принимает сообщение от процесса \(p- 1\), а затем переходит к выполнению основного цикла из \(p - 2\) приемов сообщений и \(p-1\) редукций.</p>
+</div>
+<div class="paragraph">
+<p>Таким образом, при выборе корнем процесса с номером \(p - 1\) возникают дополнительные накладные расходы на копирования сообщения из буфера в буфер.</p>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:reduce_linear_hockney_2">рис. 6.2</a> показана пространственно-временная диаграмма выполнения линейного алгоритма редукции при \(root = 3\). Время выполнения процессов для этого примера:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    &amp;t_0 = 7(\alpha + m\beta) + 6m\gamma, &amp; &amp;t_4 = 4(\alpha + m\beta) + 2m\gamma,\\
+    &amp;t_1 = 6(\alpha + m\beta) + 5m\gamma, &amp; &amp;t_5 = 3(\alpha + m\beta) + m\gamma,\\
+    &amp;t_2 = 5(\alpha + m\beta) + 4m\gamma, &amp; &amp;t_6 = 2(\alpha + m\beta),\\
+    &amp;t_3 = 7(\alpha + m\beta) + 7m\gamma, &amp; &amp;t_7 = \alpha + m\beta,
+\end{aligned}\]
+</div>
+</div>
+<div id="fig:reduce_linear_hockney_2" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_linear_hockney.svg" alt="reduce linear hockney" width="55%">
+</div>
+<div class="title">Рис. 6.2. Диаграмма выполнения линейного алгоритма редукции в модели Хокни: \(p = 8, root = 3\).</div>
+</div>
+<div class="paragraph">
+<p>Если корнем \(root\) выбран процесс \(p - 1\), то он дополнительно выполняет копирование своего буфера отправки в буфер приема. На это требуется \(m\lambda\) единиц времени. Отсюда время выполнения корня и всего алгоритма равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{{Linear}} =  \left\{
+  \begin{array}{l l}
+    m\lambda + (p - 1)(\alpha + m\beta + m\gamma), &amp; \quad \text{если $root = p - 1$},\\
+    (p - 1)(\alpha + m\beta + m\gamma), &amp; \quad \text{если $root \neq p - 1$.}
+  \end{array} \right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Выразим время выполнения некорневых процессов. Обозначим через \(i_{1}, i_{2}, \ldots,  i_{p-1}\) упорядоченные по возрастанию их номера:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[i_{1} &lt; i_{2} &lt; \ldots &lt; i_{p-1}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Для примера на <a href="#fig:reduce_linear_hockney_2">рис. 6.2</a>: \(i_{1} = 0, i_{2} = 1, i_{3} = 2, i_{4} = 4, \ldots, i_{7} = 7\). Время выполнения некорневого процесса с номером \(i_{j}\) есть</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{i_j} =  \left\{
+  \begin{array}{l l}
+    (p - j)(\alpha + m\beta), &amp; \quad \text{если $j \le 2$},\\
+    (p - j)(\alpha + m\beta) + (p - j - 1)\gamma, &amp; \quad \text{если $j &gt; 2$.}
+  \end{array} \right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>К недостаткам алгоритма следует отнести линейную зависимость времени выполнения алгоритма от числа процессов и дисбаланс вычислительной загрузки процессов – все локальные редукции выполняет только корневой процесс.</p>
+</div>
+<div class="paragraph">
+<p><strong>Анализ в модели LogP</strong>. Рассмотрим три важных случая, характеризующихся способом выбора корневого процесса. Ограничимся анализом алгоритма только в модели LogP. Оценки в модели LogGP можно построить используя выражения в модели LogP и учитывая, что каждая передача сообщения требует дополнительно \((m-1)G\) единиц времени.</p>
+</div>
+<div class="paragraph">
+<p><strong>Случай 1: корневой процесс 0</strong>. На <a href="#fig:reduce_linear_logp_root0">рис. 6.3</a> приведен пример рассматриваемого случая. Первое сообщение достигает корневого процесса в момент времени \(o + L\). К приему второго сообщения он может приступить не ранее чем через \(\max\{o, g\}\) единиц времени. Следовательно, второе сообщение достигает корневого процесса в момент времени \(o + \max\{o, g\}\). После чего, процессор затрачивает \(o\) единиц времени на извлечение сообщения и \(m\gamma\) единиц времени на выполнение локальной редукции. Накладные расходы \(o\) процессора на извлечение сообщения и выполнение локальной редукции могут быть меньше значения \(g\). Поэтому, следующее, третье, сообщение процессор может принять не ранее чем через \(\max\{o + m\gamma, g\}\) единиц времени.</p>
+</div>
+<div id="fig:reduce_linear_logp_root0" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_linear_logp_root0.svg" alt="reduce linear logp root0" width="45%">
+</div>
+<div class="title">Рис. 6.3. Пространственно-временная диаграмма линейного алгоритма редукции в модели LogP: \(P = 8, root = 0\).</div>
+</div>
+<div class="paragraph">
+<p>Учитывая последнее, запишем время выполнения корневого процесса</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = 2o + L + \max\{o,g\} + (P - 3)\max\{o + m\gamma,g\} + 2m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Наименьшим временем выполнения характеризуется процесс \(P - 1\)</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{P-1}(m) = o.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Время \(t_i(m)\) выполнения некорневого процесса \(i \in \{1, 2, \ldots, P - 2\}\) зависит от времени завершения взаимодействия корневого процесса с процессом \(i + 1\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_i = o + \max\{o, g\} + (P - i - 2)\max\{o + m\gamma,g\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Нетрудно заметить, что при \(root = 0\) наибольшим временем выполнения обладает корневой процесс.</p>
+</div>
+<div class="paragraph">
+<p>Аналогично можно построить выражения для времени выполнения процессов в модели LogGP. Так в оценке времени выполнения корневого процесса появится дополнительное слагаемое \((P - 1)(m - 1)G\) обусловленное тем, что после приема первого байта сообщения оставшиеся \((m-1)\) байтов доставляются за время \((m-1)G\)</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    t_{root} &amp;= 2o + L + \max\{o,g\} + (P - 3)\max\{o + m\gamma,g\} + 2m\gamma \\
+             &amp;\quad+ (P-1)(m-1)G.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения некорневого процесса \(i \in \{1, 2, \ldots, P - 2\}\) также будет включать дополнительное слагаемое</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    t_i = o + \max\{o, g\} + (P - i - 2)\max\{o + m\gamma,g\} + (P-i-1)(m-1)G.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Случай 2: корневой процесс \(\boldsymbol{P - 1}\)</strong>. Корневой процесс \(P - 1\) перед фазой обменов выполняет копирование своего буфера \(sbuf\) отправки в буфер \(rbuf\) приема. На это требуется \(m\lambda\) единиц времени, что приводит к смещению фазы приемов сообщений. В результате чего время выполнения процессов увеличивается на \(m\lambda\). (<a href="#fig:reduce_linear_logp_root_last">рис. 6.4</a>).</p>
+</div>
+<div id="fig:reduce_linear_logp_root_last" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_linear_logp_root_last.svg" alt="reduce linear logp root last" width="45%">
+</div>
+<div class="title">Рис. 6.4. Пространственно-временная диаграмма линейного алгоритма редукции в модели LogP: \(P = 8, root = 7\).</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения корневого процесса \(root = P - 1\) равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = m\lambda + 2o + L + (P - 2)\max\{o + m\gamma,g\} + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения некорневого процесса \(i \in \{0, 1, \ldots, P - 2\}\) есть</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_i = m\lambda + o + (P - i - 2)\max\{o + m\gamma,g\} + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Случай 3</strong>. Рассмотрим случай когда номер \(root\) корневого процесса выбран так, что имеются процессы с номерами меньше и больше его номера:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[root \in \{1, 2, \ldots, P - 3\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Пример такой ситуации приведен на <a href="#fig:reduce_linear_logp_root_inner">рис. 6.5</a>. Корневой процесс имеет номер 3. Время выполнения некорневых процессов 0, 1 и 2 смещено на величину \(m\gamma\). Причина в том, что корень после приема сообщения от процесса 4 должен последовательно выполнить две локальных редукции – редукцию для полученного буфера и своего. Прием данных от процесса 2 не может начаться ранее чем через \(\max\{o + 2m\gamma, g\}\) единиц времени с момента получения сообщения от процесс 4.</p>
+</div>
+<div id="fig:reduce_linear_logp_root_inner" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_linear_logp_root_inner.svg" alt="reduce linear logp root inner" width="45%">
+</div>
+<div class="title">Рис. 6.5. Пространственно-временная диаграмма линейного алгоритма редукции в модели LogP: \(P = 8, root = 3\).</div>
+</div>
+<div class="paragraph">
+<p>Выражение для времени выполнения корневого процесс для этого случая имеет вид</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    t_{root} &amp;= 2o + L + \max\{o,g\} + (P - 4)\max\{o + m\gamma, g\} \\
+                &amp;\quad + \max\{o + 2m\gamma, g\} + m\gamma.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения некорневых процессов зависит от их номера. Процесс \(P - 1\) завершает передачу в момент времени</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{P-1} = o.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Процесс \(i \in \{root + 1, root + 2, \ldots, P - 2\}\), с номером больше номера корневого процесса, выполняется за время</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_i = o + \max\{o,g\} + (P-i-2)\max\{o + m\gamma, g\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Аналогично, любой процесс \(i \in \{0, 1, \ldots, root - 1\}\), с номером меньше номера корневого процесса, выполняются за время</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    t_i &amp;= o + L + \max\{o,g\} + (P-i-4)\max\{o + m\gamma, g\} \\
+                &amp;\quad + \max\{o + 2m\gamma, g\}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Обобщая все результаты анализа можно сделать общий вывод – время выполнения линейного алгоритма редукции определяется временем выполнения корневого процесса и линейно зависит от числа процессов и размера сообщения. Корневой процесс выполняется за наибольшее время при выборе корневым процесса с номером \(p - 1\). Наблюдаемый дисбаланс времени выполнения процессов обусловлен и тем, что все \(p - 1\) операций локальной редукции выполняются корнем.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="reduce_pipeline"><a class="anchor" href="#reduce_pipeline"></a>6.2. Конвейерный алгоритм</h3>
+<div class="paragraph">
+<p><em>Конвейерный алгоритм</em> (pipeline) выстраивает процессы в <em>цепочку</em> (chain) и реализует передачу сообщений между ними в следующем порядке:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[0 \leftarrow 1 \leftarrow \ldots \leftarrow p-2 \leftarrow p-1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Если обозначить через \(a_i\) сообщение процесса \(i \in \{0, 1, \ldots, p-1\}\), то итоговый результат операции в корневом процессе 0 будет иметь вид:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[a_0 \otimes (a_1 \otimes (\cdots (a_{p-3} \otimes (a_{p-2} \otimes a_{p-1})))).\]
+</div>
+</div>
+<div class="paragraph">
+<p>В общем случае алгоритм корректно формирует результат только для коммутативных операций. Это обусловлено, тем что корневым может быть любой процесс. Например, если корневым является процесс 2, то обмены между процессами выполняются в следующем порядке:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[2 \leftarrow 3 \leftarrow \ldots \leftarrow p-2\leftarrow p-1 \leftarrow 0 \leftarrow 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Результаты операции в корневом процессе 2 будет иметь вид:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[a_2 \otimes (a_3\otimes (\cdots (a_{p-2} \otimes (a_{p-1} \otimes (a_0 \otimes a_1))))).\]
+</div>
+</div>
+<div class="paragraph">
+<p>Ниже приведено псевдокод алгоритма. В нем используется относительная нумерация процессов. Корневой процесс всегда является первым процессом в конвейере (цепочке) – имеет относительный номер 0. Остальные процессы вычисляют свои относительные номера \(srank\) на основе расстояния до \(root\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[srank = (rank - root + p) \mathbin{\%} p.\]
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReducePipeline(sbuf, rbuf, count, type, op, root, comm)
+  srank = (rank - root + p) % p
+  if srank != p - 1 then
+    tempbuf = AllocMem(count * sizeof(type))
+  end if
+  if srank = p - 1 then
+    peer = (srank - 1 + root + p) % p
+    Send(sbuf, count, type, peer)
+  else if srank = 0 then
+    peer = (srank + 1 + root) % p
+    Recv(rbuf, count, type, peer)
+    ReduceLocal(sbuf, rbuf, count, type, op)      // rbuf = sbuf op rbuf
+  else
+    rpeer = (srank + 1 + root) % p
+    Recv(tempbuf, count, type, rpeer)
+    ReduceLocal(sbuf, tempbuf, count, type, op)   // tempbuf = sbuf op tempbuf
+    speer = (srank - 1 + root + p) % p
+    Send(tempbuf, count, type, speer)
+  end if
+end algorithm</code></pre>
+</div>
+</div>
+<div id="fig:reduce_pipeline" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_pipeline.svg" alt="reduce pipeline" width="45%">
+</div>
+<div class="title">Рис. 6.6. Пространственно-временная диаграмма выполнения конвейерного алгоритма (модель LogP: \(P = 4, root = 0\)).</div>
+</div>
+<div class="paragraph">
+<p><em>Коревой процесс</em> (первый элемент цепочки) выполняет одну операцию приема данных и локальную редукцию. Это происходит после завершения обменов остальных процессов. Время его работы определяет время выполнения всей операции. Выразим его в модели LogP (<a href="#fig:reduce_pipeline">рис. 6.6</a>):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = (P-1)(2o + L + m\gamma).\]
+</div>
+</div>
+<div class="paragraph">
+<p>Нетрудно получить оценку времени алгоритма в модели LogGP:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = (P-1)(2o + L + (m-1)G + m\gamma).\]
+</div>
+</div>
+<div class="paragraph">
+<p><em>Некорневой процесс</em> с относительным номером \(i \in \{1, 2, \ldots, P-1\}\) завершает выполнение операции за время</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{i} = (P-i-1)(2o + L + m\gamma) + o.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Все некорневые процессы, за исключением процесса с относительным номером \(p-1\), выполняют одну операцию прима данных локальную редукцию и передачу результата следующем процессу. Последний процесс цепочки с относительным номером \(p-1\) выполняет одну операцию передачи и завершает свою работу.</p>
+</div>
+<div class="paragraph">
+<p>Все процессы, кроме процесса с относительным номером \(p -1\), создают дополнительный буфер из \(count\) элементов для приема промежуточных результатов. Процесс \(p-1\) имеет константную сложность по памяти, так как передает данные из своего буфера передачи.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм можно модифицировать для случая некоммутативной операции. Для этого процессы должны передавать сообщения и выполнять локальные редукции в следующем порядке:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[0 \leftarrow 1 \leftarrow \ldots \leftarrow p-2 \leftarrow p-1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>После чего нулевой процесс передает результаты корневому.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм плохо масштабируется – время его выполнения линейно зависит от числа процессов. Коммуникационные операции выполняются последовательно, в результате чего процессы значительно рассинхронизируются. В отличии от линейного алгоритма в конвейерном процессы равномерно загружены вычислениями бинарных операций – каждый выполняет по одной, за исключением \(p - 1\).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="reduce_kchain"><a class="anchor" href="#reduce_kchain"></a>6.3. Алгоритм параллельных цепочек</h3>
+<div class="paragraph">
+<p><em>Алгоритм параллельных цепочек</em> (k-chain algorithm) выстраивает процессы в \(k\) цепочек (конвейеров), первые процессы которых передают сформированный результат корневому процессу. На <a href="#fig:reduce_kchain">рис. 6.7</a> показан пример четырех цепочек из 11 процессов.</p>
+</div>
+<div id="fig:reduce_kchain" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_kchain.svg" alt="reduce kchain" width="20%">
+</div>
+<div class="title">Рис. 6.7. Дерево обменов алгоритма параллельных цепочек (\(p = 11, k = 4, root = 0\)).</div>
+</div>
+<div class="paragraph">
+<p>В каждой цепочке присутствуют: <em>головной процесс</em>, <em>внутренние процессы</em> и <em>листовой процесс</em>. Листовой процесс (последний в цепочке) передает свое сообщение соседнему процессу и завершает работу. Головной и внутренние процессы выполняют одну операцию приема сообщения, локальную редукцию и передачу результата соседнему процессу.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм применим только в том случае, если из \(p-1\) процессов можно организовать \(k\) непустых цепочек. Формально, должно выполняться условие:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[p - 1 \ge k.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Очевидно, что при \(k = 1\) алгоритм параллельных цепочек сводится к конвейерному алгоритму.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм корректно формирует результат только для коммутативных операций. Это обусловлено, тем что корневым может быть любой процесс. Корневому процессу присваивается относительный номер 0, он принимает результаты \(k\) цепочек и выполняет столько же локальных редукций. Остальные процессы вычисляют свои относительные номера \(srank\) на основе расстояния до корня:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[srank = (rank - root + p) \mathbin{\%} p.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Обозначим через \(a_i\) сообщение процесса \(i \in \{0, 1, \ldots, p-1\}\), а через \(r_j\) результат цепочки \(j \in \{1, 2, \ldots, k\}\). Тогда для примера на <a href="#fig:reduce_kchain">рис. 6.7</a> результат \(r\) операции будет иметь вид:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+r_1 &amp;= a_1 \otimes (a_2 \otimes a_3),\\
+r_2 &amp;= a_4 \otimes (a_5\otimes a_6),\\
+r_3 &amp;= a_7 \otimes a_8,\\
+r_4 &amp;= a_{9} \otimes a_{10},\\
+r &amp;= r_4 \otimes (r_3 \otimes (r_2 \otimes (r_1 \otimes a_0))).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>В начале работы алгоритма все процессы распределяются по \(k\) цепочкам. Если число процессов \(p - 1\) не кратно значению \(k\), то остаток \((p-1) \mathbin{\%} k\) процессов необходимо распределить между цепочкам. Очевидное решение – распределить остаток по первым \((p-1) \mathbin{\%} k\) цепочкам, в каждую добавить по одному процессу. Пример такого подхода приведен на <a href="#fig:reduce_kchain">рис. 6.7</a>, первые две цепочки получили по одному дополнительному процессу.</p>
+</div>
+<div class="paragraph">
+<p>Будем называть цепочку <em>короткой</em>, если она содержит \(\left\lfloor(p - 1) / k\right\rfloor\) процессов. Аналогично, <em>длинной</em> будем называть цепочку, если она содержит \(\left\lfloor(p - 1) / k\right\rfloor + 1\) процессов. Число длинных цепочек равно \((p-1) \mathbin{\%} k\), количество коротких есть \(k - (p-1) \mathbin{\%} k.\) Корневой процесс выполняет \(k\) приемов результатов цепочек и столько же локальных редукций. Сперва выполняется прием результатов от длинных цепочек, а затем от коротких. Некорневые процессы по своему относительному номеру определяют длину цепочки, в которой они находятся. Если относительный номер \(srank\) процесса больше числа процессов, распределенных в длинные цепочки, следовательно процесс находится в короткой цепочке. Далее, зная длину цепочки (переменная \(size\) в псевдокоде) процесс определяет свое положение в ней (листовой или внутренний) и выполняет соответствующие действия.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReducePipeline(sbuf, rbuf, count, type, op, root, comm)
+  ssize = lsize = floor((p - 1) / k)           // Длины цепочек
+  if (p - 1) % k &gt; 0 then
+    lsize = floor((p - 1) / k) + 1
+  end if
+  longs = (p - 1) % k                          // Число длинных цепочек
+  shorts = k - longs                           // Число коротких цепочек
+  srank = (rank - root + p) % p
+  tempbuf = AllocMem(count * sizeof(type))
+  if srank = 0 then
+    // Корневой процесс
+    Copy(sbuf, rbuf, count, type)              // Копирование sbuf в rbuf
+    for (i = 0; i &lt; longs; i++)                // Приём результатов длинных цепочек
+      peer = (i * lsize + 1 + root) % p
+      Recv(tempbuf, count, type, peer)
+      ReduceLocal(tempbuf, rbuf, count, type)
+    end for
+    for (i = 0; i &lt; shorts; i++)               // Результаты коротких цепочек
+      peer = (i * ssize + longs * lsize + 1 + root) % p
+      Recv(tempbuf, count, type, peer)
+      ReduceLocal(tempbuf, rbuf, count, type)
+    end for
+  else                                         // Процесс в цепочке
+    r = srank % lsize
+    size = lsize
+    if srank &gt; longs * lsize then
+      r = (srank - longs * lsize) % ssize
+      size = ssize                             // Процесс в короткой цепочке
+    end if
+    if r = 0 then                              // Листовой процесс
+      peer = (srank - 1 + root + p) % p
+      if size = 1 then
+        peer = root
+      end if
+      Send(sbuf, count, type, peer)
+    else                                       // Внутренний процесс
+      peer = (srank + 1 + root) % p
+      Recv(tempbuf, count, type, peer)
+      ReduceLocal(sendbuf, tempbuf, count, type)
+      peer = (srank - 1 + root + p) % p
+      if rem = 1 then
+        peer = root
+      end if
+      Send(tempbuf, count, type, peer)
+    end if
+  end if
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Все листовые процессы выполняют одну передачу и завершают свою работу. Внутренние процессы цепочек выполняют одну операцию приема данных, локальную редукцию и передач результата следующему процессу. Корневой процесс выполняет \(k\) операций приема данных и столько же локальных редукций.</p>
+</div>
+<div class="paragraph">
+<p>Сложность по памяти алгоритма равна \(O(count)\). Все процессы создают в памяти временный буфер для приема промежуточных результатов. Заметим, что листовым процессам временный буфер не требуется.</p>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:reduce_kchain_logp_p11">рис. 6.8</a> приведена пространственно-временная диаграмма выполнения алгоритма в модели LogP. Очевидно, что время выполнения корневого процесса определяет время работы всего алгоритма. В общем случае в модели LogP оно равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = (q - 1)(2o + L + m\gamma) + (k - 1)\max\{o + m\gamma, g\} + 2o + L + m\gamma,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(q\) – количество процессов в длинной цепочке. В этой оценке предполагается, что время \(m\lambda\) копирования буфера в корневом процессе меньше времени формирования результата первой цепочкой. Заметим, что если все цепочки будут иметь одинаковую длину, полученная оценка времени выполнения алгоритма останется справедливой.</p>
+</div>
+<div id="fig:reduce_kchain_logp_p11" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_kchain_logp_p11.svg" alt="reduce kchain logp p11" width="40%">
+</div>
+<div class="title">Рис. 6.8. Пространственно-временная диаграмма выполнения в модели LogP алгоритма параллельных цепочек (\(P = 11, k = 4, root = 0\)).</div>
+</div>
+<div class="paragraph">
+<p><strong>Оптимизация распределения процессов по цепочкам</strong>. Из диаграммы на <a href="#fig:reduce_kchain_logp_p11">рис. 6.8</a> видно, что короткие цепочки успевают вычислить результаты до момента завершения работы длинных цепочек. Время выполнения алгоритма можно сократить, если пересмотреть схему распределения процессов по цепочкам. Корневому процессу следует сперва принимать данные от коротких цепочек, а затем от длинных. Это позволит совместить передачу корню результатов некоторых коротких цепочек и передачу сообщений в длинных цепочках.</p>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:reduce_kchain_logp_p11_short">рис. 6.9</a> изображена диаграмма выполнения алгоритма, в котором первые две цепочки содержат по два процесса, а следующие длинные цепочки – по три процесса.</p>
+</div>
+<div id="fig:reduce_kchain_logp_p11_short" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_kchain_logp_p11_short.svg" alt="reduce kchain logp p11 short" width="40%">
+</div>
+<div class="title">Рис. 6.9. Пространственно-временная диаграмма выполнения в модели LogP алгоритма параллельных цепочек (\(P = 11, root = 0, k = 4\)).</div>
+</div>
+<div class="paragraph">
+<p>Результат первой короткой цепочки достигает корня в момент времени \(3o + 2L + m\gamma\), в это же время головной процесс первой длинной цепочки (процесс 5) получает сообщение от процесса 6. Начиная отсчет c этого момента времени, результат первой длинной цепочки будет вычислен и доставлен процессом 5 корню не менее чем через \(2o + m\gamma + L\) единиц времени. В это же время, корневой процесс выполняет прием результатов двух коротких цепочек. На это требуется \(2\cdot \max\{o+m\gamma, g\}\) единиц времени. Корневой процесс после приема результата первой короткой цепочки получит результат первой длинной цепочки (процесс 5) не ранее чем через</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\max\left\{2\cdot \max\{o+m\gamma, g\}, 2o + L + m\gamma \right\}\]
+</div>
+</div>
+<div class="paragraph">
+<p>единиц времени. На прием результатов длинных цепочек и их обработку требуется еще \(\max\{o+m\gamma,g\} + o + m\gamma\) единиц времени. Учитывая все временные издержки запишем время работы корневого процесса</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    t_{root} &amp;= 4o + 2L + \max\left\{2\cdot\max\{o+m\gamma, g\}, 2o + L + m\gamma\right\} +\\
+                \quad &amp;\quad+\max\{o+m\gamma, g\} + o + m\gamma.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Если же корневой процесс будет сперва принимать результаты длинных цепочек (этот случай рассмотрен ранее, <a href="#fig:reduce_kchain_logp_p11">рис. 6.8</a>), время выполнения корневого процесс составит</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = 6o + 3L + 3m\gamma + 3\max\{o+m\gamma, g\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Это значение на \(o + 3m\gamma\) единиц времени больше времени работы алгоритма с оптимизированным распределением процессов (при условии, что \(o + m\gamma &gt; g\)).</p>
+</div>
+<div class="paragraph">
+<p>В общем случае, алгоритм параллельных цепочек с оптимизированным распределением процессов выполняется за время</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+    t_{root} &amp;= (u - 1)(2o + L + m\gamma) + \\
+                &amp;\quad + \max\left\{s\cdot\max\{o+m\gamma, g\}, 2o + L + m\gamma\right\} + \\
+                &amp;\quad + (b - 1)\cdot\max\{o+m\gamma, g\} + 2o + L + m\gamma,
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(u\) – число процессов в короткой цепочке, а \(s\) и \(b\) – количество коротких и длинных цепочек соответственно.</p>
+</div>
+<div class="paragraph">
+<p>Первая длинная цепочка отстает от первой короткой на одну операцию – на время \(2o + L + m\gamma\). У корневого процесса имеется возможность использовать это время для получения результатов от коротких цепочек. В частности, возможно построить алгоритм с монотонно возрастающей длинной цепочек, так чтобы корневой процесс не ожидал поступления результатов, а цепочки не обгоняли по времени корневой процесс.</p>
+</div>
+<div class="paragraph">
+<p>Читателю предлагается самостоятельно проверить применимость к Reduce ключевой идеи алгоритма параллельных цепочек переменной длины операции Bcast (раздел <a href="#sec:bcast-kchain-var">Алгоритм параллельных цепочек переменной длины</a>). Включая нахождение оптимального в модели Хокни числа цепочек.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="reduce_bmtree_commutative"><a class="anchor" href="#reduce_bmtree_commutative"></a>6.4. Алгоритм биномиального дерева для коммутативной операции</h3>
+<div class="sect3">
+<h4 id="_структура_дерева_обменов"><a class="anchor" href="#_структура_дерева_обменов"></a>6.4.1. Структура дерева обменов</h4>
+<div class="paragraph">
+<p>Процессы логически выстраиваются в дерево обменов, представляющее собой совокупность <em>биномиальных деревьев</em> (прил. <a href="#subsec:appendix_bmtree">Биномиальные деревья</a>), степени которых определяются номерами значащих битов в двоичном представлении числа \(p\) процессов, участвующих в операции. Степени всех биномиальных деревьев различны. Каждому узлу дерева соответствует процесс параллельной программы. Например, при числе процессов</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[p = 13 = 1101_2\]
+</div>
+</div>
+<div class="paragraph">
+<p>дерево обменов содержит биномиальные деревья \(B_3, B_2\) и \(B_0\) (<a href="#fig:reduce_bmtree_13">рис. 6.10</a>).</p>
+</div>
+<div id="fig:reduce_bmtree_13" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bmtree_13.svg" alt="reduce bmtree 13" width="25%">
+</div>
+<div class="title">Рис. 6.10. Дерево обменов для \(p = 13\): совокупность биномиальных деревьев \(B_3, B_2, B_0\) (толстой линией показаны корни деревьев).</div>
+</div>
+<div class="paragraph">
+<p>Обозначим через \(i_1, i_2, \ldots, i_k\) номера значащих битов в двоичном представлении числа \(p\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[p = 2^{i_k} + 2^{i_{k-1}} + \ldots + 2^{i_1},\]
+</div>
+</div>
+<div class="stemblock">
+<div class="content">
+\[0 \le i_1 \le i_2 \le \ldots \le i_{k} \le \lfloor \log_{2}{p} \rfloor,\]
+</div>
+</div>
+<div class="stemblock">
+<div class="content">
+\[k \le \lfloor \log_{2}{p} \rfloor + 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Количество \(k\) значащих битов в двоичном представлении числа \(p\) может быть найдено путем их прямого подсчета, например по алгоритму Pop (см. приложение).</p>
+</div>
+<div class="paragraph">
+<p>Все биномиальные деревья объединены в единое дерево обменов, корнем которого является корень биномиального дерева \(B_{i_k}\) – дерево наибольшей степени:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>самым правым дочерним узлом корня \(B_{i_k}\) является корень дерева \(B_{i_{k-1}}\);</p>
+</li>
+<li>
+<p>самым правым дочерним узлом \(B_{i_{k - 1}}\) является корень дерева \(B_{i_{k - 2}}\);</p>
+</li>
+<li>
+<p>\(\ldots\)</p>
+</li>
+<li>
+<p>самым правым дочерним узлом корня \(B_{i_2}\) является корень дерева \(B_{i_1}\).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Такое дерево обменов, в котором дочерние узлы с большими степенями находятся правее своих сестринских узлов, будем называть <em>правосторонним</em>.</p>
+</div>
+<div class="paragraph">
+<p>В ходе выполнения алгоритма процессы параллельно вычисляют промежуточные результаты и обмениваются ими. Учитывая, что операция \(\otimes\) является коммутативной, промежуточные результаты процессов можно комбинировать в любом порядке.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReduceBinomialCommutative(sbuf, rbuf, count, type, op, root, comm)
+  tempbuf = AllocMem(count * sizeof(type))
+  if rank != root then
+    rbuf = AllocMem(count * sizeof(type))
+  end if
+  Copy(sbuf, rbuf, count)                    // Копирование sbuf в rbuf
+  srank = (rank - root + p) % p              // Номер процесса относительно корня
+  for (mask = 1; mask &lt; p; mask = mask * 2)
+    if srank &amp; mask = 0 then                 // Прием данных
+      peer = srank | mask
+      if peer &lt; p then
+        peer = (peer + root) p
+        Recv(tempbuf, count, type, peer)
+        ReduceLocal(tempbuf, rbuf, count)    // rbuf = tempbuf &lt;op&gt; rbuf
+      end if
+    else                                     // Передача данных
+      peer = srank &amp; (bitwise-not mask)
+      peer = (peer + root) % p
+      Send(rbuf, count, type, peer)
+      break                                  // Завершение цикла обменов
+    end if
+  end for
+end algorithm
+
+algorithm ReduceLocal(inbuf, inoutbuf, count, op)
+  for (i = 0, i &lt; count; i++)
+    inoutbuf[i] = op(inbuf[i], inoutbuf[i])
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Распределение процессов по узлам дерева обменов, нумерация узлов, задается путем его <em>обхода в прямом порядке</em> (preorder traversal). Если корневым является процесс 0, то узлам дерева присваиваются номера</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[0, 1, \ldots, p - 1\]
+</div>
+</div>
+<div class="paragraph">
+<p>в порядке прямого обхода, начиная с корня. Если же корневым является процесс \(i \neq 0\), то узлам дерева, начиная с корня, присваиваются номера:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[i, i + 1, \ldots, p - 1, 0, \dots, i - 1\]
+</div>
+</div>
+<div class="paragraph">
+<p>(нумерация смещена на \(i\) позиций относительно нуля). На <a href="#fig:bmtree_ex_root_a">рис. 6.11</a> приведены примеры деревьев с корневыми процессами 0, 1 и 2 соответственно.</p>
+</div>
+<div id="fig:bmtree_ex_root_a" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_ex_root0.svg" alt="bmtree ex root0" width="10%">
+</div>
+<div class="title">Рис. 6.11.а. Нумерация узлов дерева обменов для p = 5 (двойной линией показаны корни деревьев \(B_{2}\) и \(B_{0}\)): \(root = 0\).</div>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_ex_root1.svg" alt="bmtree ex root1" width="10%">
+</div>
+<div class="title">Рис. 6.11.б. Нумерация узлов дерева обменов для p = 5 (двойной линией показаны корни деревьев \(B_{2}\) и \(B_{0}\)): \(root = 1\).</div>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_ex_root2.svg" alt="bmtree ex root2" width="10%">
+</div>
+<div class="title">Рис. 6.11.в. Нумерация узлов дерева обменов для p = 5 (двойной линией показаны корни деревьев \(B_{2}\) и \(B_{0}\)): \(root = 2\).</div>
+</div>
+<div class="paragraph">
+<p>Перед выполнением основных шагов алгоритма каждый процесс вычисляет свой <em>относительный номер</em> \(srank\) – номер процесса относительно корневого (relative rank, shifted rank):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[srank = (rank - root + p) \mathbin{\%} p.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Корневой процесс всегда имеет \(srank\) равный нулю.</p>
+</div>
+<div class="paragraph">
+<p>Перед выполнением обменов происходит обратный переход от относительных номеров процессов к исходным:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[rank = (srank + root) \mathbin{\%} p.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Каждый процесс \(rank \in \{0, 1, \ldots, p - 1\}\) выполняет цикл из</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\lceil \log_2 p \rceil = \left\lfloor \log_2 (p-1) \right\rfloor + 1\]
+</div>
+</div>
+<div class="paragraph">
+<p>раундов обмена данными. На итерации \(i = 0, 1, \ldots, \lceil \log_2 p \rceil - 1\) процесс передает данные либо их принимает (<a href="#fig:bmtree_pow2_16">рис. 6.12</a>):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>если бит \(i\) в относительном номере \(srank\) процесса установлен, то процесс передает данные процессу \(peer\), в номере которого этот бит сброшен</p>
+<div class="stemblock">
+<div class="content">
+\[peer = srank \mathbin{\&amp;} (\sim(1 \ll i));\]
+</div>
+</div>
+</li>
+<li>
+<p>если бит \(i\) в относительном номере \(srank\) процесса не установлен, то процесс принимает данные от процесса \(peer\), в номере которого этот бит установлен</p>
+<div class="stemblock">
+<div class="content">
+\[peer = srank \mathbin{|} (1 \ll i).\]
+</div>
+</div>
+</li>
+</ul>
+</div>
+<div id="fig:bmtree_pow2_16" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_pow2_16.svg" alt="bmtree pow2 16" width="48%">
+</div>
+<div class="title">Рис. 6.12. Биномиальное дерево \(B_4\) обменов для \(p = 16, root = 0\) (стрелками показаны направления передачи данных, номер дуги – шаг, на котором выполняется передача).</div>
+</div>
+<div class="paragraph">
+<p>После выполнения передачи данных процесс прекращает выполнение цикла обменов. Таким образом число операций приема и передачи данных, выполняемых каждым процессом, определяется его относительным номером \(srank\) и значением \(p\).</p>
+</div>
+<div class="paragraph">
+<p>Листьями в дереве обменов являются процессы с нечетными относительными номерами \(srank\) и процесс с относительным номером \(p - 1\).</p>
+</div>
+<div class="paragraph">
+<p>Внутренними узлами дерева обменов являются процессы с четными относительными номерами, большими нуля и не равными \(p - 1\). Такие процессы выполняют как прием данных, так и их передачу другим процессам.</p>
+</div>
+<div class="paragraph">
+<p>В ходе обменов данные принимаются во временный буфер \(tempbuf\), а передаются из буфера \(rbuf\). Поэтому в начале алгоритма содержимое буфера \(sbuf\) копируется в \(rbuf\). После приема данных выполняется локальная редукция, результат которой записывается в буфер \(rbuf\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[rbuf[i] = tempbuf[i] \otimes rbuf[i], \quad i = 0, 1, \ldots, count - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Для выполнения этой операции используется процедура ReduceLocal. В стандарте MPI ей соответствует функция <code>MPI_Reduce_local</code>. Следует обратить внимание, что здесь используется свойство коммутативности операции: буфер \(tempbuf\) всегда стоит слева в операции \(\otimes\), независимо от номера процесса, который передал нам данные.</p>
+</div>
+<div class="paragraph">
+<p>На <a href="#fig:bmtree_ex_root_bufs">рис. 6.13</a> приведен пример обменов и выполнения локальных редукций для \(p = 5\).</p>
+</div>
+<div id="fig:bmtree_ex_root_bufs" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_example_buf_r0.svg" alt="bmtree example buf r0" width="30%">
+</div>
+<div class="title">Рис. 6.13.а. Дерево обменов для \(p=5\) и коммутативной операции (стрелками показаны направления обменов): \(root = 0\).</div>
+</div>
+<div id="fig:bmtree_ex_root_bufs_b" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_example_buf_r2.svg" alt="bmtree example buf r2" width="30%">
+</div>
+<div class="title">Рис. 6.13.б. Дерево обменов для \(p=5\) и коммутативной операции (стрелками показаны направления обменов): \(root = 2\).</div>
+</div>
+<div class="paragraph">
+<p>Полезно показать связь биномиальных деревьев и гиперкубов. Пусть число \(p\) узлов в дереве является степенью числа 2. Тогда структура дерева обменов алгоритма биномиального дерева легко отображается на гиперкуб размерности \(\log_2 p\). На  <a href="#fig:reduce_bmtree_hypercube">рис. 6.15</a> показан пример отображения биномиального дерева из 8 узлов (процессов) на гиперкуб размерности 3. Для нумерации узлов гиперкуба использован код Грея. Такое представление позволяет наглядно продемонстрировать параллельную передачу сообщений между процессами. Так, на первом раунде обменов выполняется параллельная передача сообщений между процессами 1–0, 3–2, 5–4 и 7–6. На следующем раунде число параллельных обменов уменьшается вдвое, затем в четыре раза и т. д.</p>
+</div>
+<div id="fig:reduce_bmtree_pow2_8" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_pow2_8.svg" alt="bmtree pow2 8" width="20%">
+</div>
+<div class="title">Рис. 6.14. Биномиальное дерево из 8 узлов (стрелками показаны направления передачи данных).</div>
+</div>
+<div id="fig:reduce_bmtree_hypercube" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bmtree_hypercube.svg" alt="reduce bmtree hypercube" width="20%">
+</div>
+<div class="title">Рис. 6.15. Отображение биномиального дерева на гиперкуб степени 3 (стрелками показаны направления передачи данных).</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_анализ_эффективности_алгоритма"><a class="anchor" href="#_анализ_эффективности_алгоритма"></a>6.4.2. Анализ эффективности алгоритма</h4>
+<div class="paragraph">
+<p>Некорневые процессы создают в памяти по два буфера, \(tempbuf\) и \(rbuf\), длины \(count\) элементов каждый. Корневой процесс для приема данных использует один дополнительный буфер такой же длины. Отсюда сложность алгоритма по памяти каждого процесса есть \(O(count)\).</p>
+</div>
+<div class="paragraph">
+<p>Оценим время выполнения алгоритма. Наибольшим временем выполнения характеризуется <em>корневой процесс</em>, процесс с относительным номером 0. Он копирует содержимое своего буфера отправки \(sbuf\) в \(rbuf\) и выполняет \(\lceil \log_2 p \rceil\) приемов данных от других процессов и столько же локальных редукций.</p>
+</div>
+<div class="paragraph">
+<p>Процессы с нечетными относительными номерами и процесс с номером \(p - 1\) являются <em>листьями</em> в дереве обменов (leaf node). Обозначим множество таких узлов через</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[L = \{1, 3, 5, \ldots, PrevOdd(p-1), p-1\},    \quad \forall p &gt; 1,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(PrevOdd(x)\) – ближайшее нечетное число, предшествующее значению \(x\) (см. приложение). Количество листьев в дереве равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\lceil \frac{p}{2} \right\rceil, \quad p &gt; 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Каждый из них выполняет одну передачу данных и завершает цикл обменов.</p>
+</div>
+<div class="paragraph">
+<p>При числе процессов \(p &gt; 3\) в дереве присутствуют <em>внутренние узлы</em> (internal node), которые как принимают данные, так и передают их. Количество таких узлов равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\lfloor \frac{p}{2} \right\rfloor - 1, \quad p &gt; 3.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Обозначим множество внутренних узлов через</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[I = \{2, 4, 6, \ldots, PrevEven(p-1)\}, \quad\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(PrevEven(x)\) – предшествующее \(x\) четное число (см. приложение).</p>
+</div>
+<div class="paragraph">
+<p>Листовые и внутренние узлы характеризуются линейной сложностью по памяти, они создают по два буфера длины \(count\) элементов.</p>
+</div>
+<div class="paragraph">
+<p>Количество операций приема данных, выполняемых каждым внутренним узлом \(r \in I\), зависит от <em>числа завершающих нулевых битов</em> (count trailing zeros) в его двоичном представлении и значения \(p\). Рассмотрим два возможных случая. Для определенности обозначим через \(m\) размер передаваемого сообщения в байтах</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[m = count \cdot d,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(d\) – размер одного элемента типа данных сообщения (например, размер <code>MPI_INT</code>, <code>MPI_FLOAT</code>).</p>
+</div>
+<div class="paragraph">
+<p><strong>Случай 1. Количество процессов является степенью числа 2</strong>. На каждом раунде обменов \(p / 2^i\) процессов параллельно принимают сообщения и выполняют локальную редукцию, \(i = 0, 1, \ldots, \log_2 p - 1\).</p>
+</div>
+<div class="paragraph">
+<p>Оценим в модели LogP время выполнения алгоритма. На <a href="#fig:reduce_bmtree_logp_p16">рис. 6.16</a> приведена пространственно-временная диаграмма в модели LogP выполнения алгоритма биномиального дерева для коммутативной операции и \(P = 16\) (напомним, в модели LogP параметром \(P\) обозначено число процессов).</p>
+</div>
+<div id="fig:reduce_bmtree_logp_p16" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bmtree_logp_p16.svg" alt="reduce bmtree logp p16" width="45%">
+</div>
+<div class="title">Рис. 6.16. Пространственно-временная диаграмма в модели LogP выполнения алгоритма биномиального дерева для коммутативной операции: \(P = 16, root = 0\).</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения алгоритма определяется временем выполнения <em>корневого процесса</em>, который копирует свой буфер \(sbuf\) в буфер \(rbuf\) и выполняет \(\log_2 P\) операций приема данных, и столько же локальных редукций. Время его выполнения в модели LogP равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = m\lambda + (\log_2 P - 1)(o + L + \max\{o + m\gamma, g\}) + 2o + L + m\gamma,\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(m\lambda\) – издержки на копирование буфера \(sbuf\), а \(m\gamma\) – временные затраты на выполнения локальной редукции.</p>
+</div>
+<div class="paragraph">
+<p>Каждый листовой процесс \(l \in L\) копирует буфер \(sbuf\) в \(rbuf\), выполняет передачу и завершает свою работу. Отсюда время его выполнения:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{l}(m) = m\lambda + o.\]
+</div>
+</div>
+<div class="paragraph">
+<p><em>Внутренний процесс</em> с относительным номером \(r \in I\) выполняет \(CTZ(r)\) операций приема данных, где \(CTZ(r)\) – число <em>завершающих нулевых битов</em> (count trailing zeros) в двоичном представлении числа \(r\) (см. приложение). Например, у процесса с относительным номером</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[r = 12_{10} = 1100_2\]
+</div>
+</div>
+<div class="paragraph">
+<p>число завершающих нулевых битов равно двум, следовательно, процесс выполняет две операции приема данных от процессов 13 и 14 (<a href="#fig:bmtree_pow2_16">рис 6.12</a>).</p>
+</div>
+<div class="paragraph">
+<p>Время выполнения внутреннего процесса \(r \in I\) включает издержки на копирование буфера передачи в \(rbuf\), время выполнения обменов и локальных редукций:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_r(m) = m\lambda + (CTZ(r) - 1)(o + L + \max\{o + m\gamma, g\}) + 3o + L + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Аналогичные оценки времени выполнения процессов можно построить в модели Хокни:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = m\lambda + \log_2(p)(\alpha + m\beta + m\gamma),\]
+</div>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{l}(m) = m\lambda + \alpha + m\beta,\]
+</div>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{r}(m) = m\lambda + (CTZ(r) + 1)(\alpha + m\beta) + CTZ(r)m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Внутренние процессы можно упорядочить в порядке невозрастания числа выполняемых ими операций приема данных. Процессы из множества \(I\) разбиваются на \(\log_2 p - 1\) групп. Первая группа – это процессы, имеющие в своем относительном номере \(r \in I\)</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\log_2 p - 1 = CTZ(p) - 1\]
+</div>
+</div>
+<div class="paragraph">
+<p>завершающих нулевых битов и, следовательно, выполняющие столько операций приема данных; вторая группа – процессы имеющие в своем относительном номере \(CTZ(p) - 2\) завершающих нулевых битов и т. д. до группы \(\log_2 p - 1\), включающей процессы с одним завершающим нулевым битом. В <a href="#tab:bmtree_int_nodes_pow2_16">табл. 6.1</a> приведен пример распределения 16 процессов по трем группам, а в <a href="#tab:bmtree_int_nodes_pow2">табл. 6.2</a> – распределение процессов для произвольного \(p\) равного степени числа 2.</p>
+</div>
+<table id="tab:bmtree_int_nodes_pow2_16" class="tableblock frame-all grid-all stretch">
+<caption class="title">Таблица 6.1.</caption>
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 42.8571%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Группа</th>
+<th class="tableblock halign-left valign-top">Число завершающих нулевых битов в номере процесса</th>
+<th class="tableblock halign-left valign-top">Номера процессов</th>
+<th class="tableblock halign-left valign-top">Число процессов</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(8 = 1000_2\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(4 = 100_2\), \(12 = 1100_2\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2 = 10_2\), \(6 = 110_2\), \(10 = 1010_2\), \(14 = 1110_2\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Таблица 6.2.</caption>
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Группа</th>
+<th class="tableblock halign-left valign-top">Число завершающих нулевых битов в номере процесса</th>
+<th class="tableblock halign-left valign-top">Номера процессов</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\log_2 p - 1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^{\log_2 p - 1} + k \cdot 2^{\log_2 p}, \quad k = 0, 1, \ldots, \left\lfloor \frac{p-1}{2^{\log_2 p}} \right\rfloor\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\log_2 p - 2\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^{\log_2 p - 2} + k \cdot 2^{\log_2 p - 1}, \quad k = 0, 1, \ldots, \left\lfloor \frac{p-1}{2^{\log_2 p - 1}} \right\rfloor\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\log_2 p - 3\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^{\log_2 p - 3} + k \cdot 2^{\log_2 p - 2}, \quad k = 0, 1, \ldots, \left\lfloor \frac{p-1}{2^{\log_2 p - 2}} \right\rfloor\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="3"><p class="tableblock">\(\cdots\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\log_2 p - 2\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^2 + k \cdot 2^3, \quad k = 0, 1, \ldots, \left\lfloor \frac{p-1}{2^3} \right\rfloor\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\log_2 p - 1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^1 + k \cdot 2^2, \quad k = 0, 1, \ldots, \left\lfloor \frac{p-1}{2^2} \right\rfloor\)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Случай 2. Число процессов не является степенью числа 2</strong>. Это более общий случай. Если число \(p\) процессов не является степенью двойки, то некоторые из внутренних процессов выполняют меньше \(CTZ(r)\) операций приема данных, где \(r \in I\). Например, при</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[p = 22_{10} = 10110_2\]
+</div>
+</div>
+<div class="paragraph">
+<p>процессы с номерами \(0, 1, \ldots 15\) образуют биномиальное дерево \(B_4\) (см. пример на <a href="#fig:bmtree_nonpow2_22">рис. 6.17</a>). Среди оставшихся шести процессов узлам 16 и 20 не хватает потомков для взаимодействий. Действительно, узел \(16_{10} = 10000_2\) имеет 4 завершающих нулевых бита в своем относительном номере и, следовательно, должен принимать данные от узлов 17, 18, 20 и 24. Однако, всего имеется 22 процесса, поэтому процесс 16 принимает данные только от узлов 17, 18 и 20. Аналогичная ситуация наблюдается для узла \(20_{10} = 10100_2\), который должен взаимодействовать с узлами 21 и 22, но ограничен приемом данных от процесса 21.</p>
+</div>
+<div id="fig:bmtree_nonpow2_22" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_nonpow2_22.svg" alt="bmtree nonpow2 22" width="55%">
+</div>
+<div class="title">Рис. 6.17. Дерево обменов для \(p = 22=10110_2\): деревья \(B_4\), \(B_2\) и \(B_1\) (стрелками показаны направления передачи данных, номер дуги – шаг, на котором выполняется передача, узлам 16 и 20 не хватает потомков).</div>
+</div>
+<div class="paragraph">
+<p>В общем случае, процессу \(r\) не хватает потомков, если он на последнем раунде цикла обменов не может выполнить прием данных от процесса \(r + 2^{CTZ(r)-1}\). Формально, внутреннему узлу \(r\) не хватает потомков если для него выполняется неравенство:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[r + 2^{CTZ(r) - 1} &gt; p - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Не сложно показать, что потомков может не хватать только корням биномиальных деревьев, соответствующих значащим разрядам в двоичном представлении числа \(p\). Таких узлов не более \(\left\lfloor \log_2 p\right\rfloor\). Их относительные номера принадлежать множеству \(\{2^{\left\lfloor \log_2 p\right\rfloor}, 2^{\left\lfloor \log_2 p\right\rfloor} + 1, \ldots, p-1\}\). Перечислим их:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>число \(p\), в котором сброшено \(\left\lfloor \log_2 p\right\rfloor\) младших битов;</p>
+</li>
+<li>
+<p>число \(p\), в котором сброшено \(\left\lfloor \log_2 p\right\rfloor - 1\) младших битов;</p>
+</li>
+<li>
+<p>\(\ldots\)</p>
+</li>
+<li>
+<p>число \(p\), в котором сброшено 3 младших бита;</p>
+</li>
+<li>
+<p>число \(p\), в котором сброшено 2 младших бита.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Сбросить в числе \(p\) младшие \(k\) битов можно при помощи операций поразрядного сдвига \((p \gg k) \ll k\).</p>
+</div>
+<div class="paragraph">
+<p>Если узлу \(r\) не хватает потомков, то фактическое число его дочерних вершин можно найти по следующей формуле</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\label{eq:bmtree_nrecvs}
+    \left\lceil \log_2 (p-r) \right\rceil = \left\lfloor \log_2 (p-r-1)  \right\rfloor + 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Тогда суммарное количество \(n(r,p)\) операций приема данных, выполняемых процессом c относительным номером \(r \in I\), зависит от того, хватает ли ему потомков для взаимодействий. Учитывая выражение для числа дочерних вершин запишем \(n(r,p)\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[n(r,p) =  \left\{
+  \begin{array}{l l}
+    CTZ(r), &amp; \quad \text{если $r + 2^{CTZ(r)-1} \le p - 1$},\\
+    \left\lceil \log_2 (p-r) \right\rceil, &amp; \quad \text{если $r + 2^{CTZ(r)-1} &gt; p - 1$}.
+  \end{array} \right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Дочерние вершины узла \(r\) имеют следующие относительные номера:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[r + 1,  r + 2, \ldots,  r + \min\left\{p-1-r, 2^{CTZ(r)}-1\right\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Найдем номер внутреннего процесса \(r^{\ast} \in I\), выполняющего наибольшее число операций приема данных. Имеется два возможных значения \(r^{\ast}\) – два процесса с относительными номерами, являющимися наибольшими степенями двойки и не превышающими \(p\). Это процесс \(2^{\left\lfloor \log_2 p \right\rfloor - 1}\) и процесс \(2^{\left\lfloor \log_2 p \right\rfloor}\). Процессу \(2^{\left\lfloor \log_2 p \right\rfloor}\) не хватает потомков если</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[2^{\left\lfloor \log_2 p \right\rfloor} + 2^{\left\lfloor \log_2 p \right\rfloor - 1} &gt; p - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Учитывая последнее неравенство запишем выражение для \(r^{\ast}\)</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\label{eq:bmtree_r_ast}
+r^{\ast} =  \left\{
+  \begin{array}{l l}
+    2^{\left\lfloor \log_2 p \right\rfloor}, &amp; \quad \text{если $2^{\left\lfloor \log_2 p \right\rfloor} + 2^{\left\lfloor \log_2 p \right\rfloor - 1} \le p - 1$},\\
+    2^{\left\lfloor \log_2 p \right\rfloor - 1}, &amp; \quad \text{если $2^{\left\lfloor \log_2 p \right\rfloor} + 2^{\left\lfloor \log_2 p \right\rfloor - 1} &gt; p - 1$}.
+  \end{array} \right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Наибольшее число \(n(r^{\ast}, p)\) операций приема данных, выполняемых внутренними процессами, равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[n(r^{\ast}, p) =  \left\{
+  \begin{array}{l l}
+    \left\lfloor \log_2 p \right\rfloor, &amp; \quad \text{если $2^{\left\lfloor \log_2 p \right\rfloor} + 2^{\left\lfloor \log_2 p \right\rfloor - 1} \le p - 1$},\\
+    \left\lfloor \log_2 p \right\rfloor - 1, &amp; \quad \text{если $2^{\left\lfloor \log_2 p \right\rfloor} + 2^{\left\lfloor \log_2 p \right\rfloor - 1} &gt; p$}.
+  \end{array} \right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Выражение для \(n(r^{\ast}, p)\) можно записать в другом виде</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[n(r^{\ast}, p) = \max \left\{ \left\lceil \log_2 \left(p - 2^{\left\lfloor \log_2 p \right\rfloor}\right) \right\rceil, \left\lfloor \log_2 p \right\rfloor \right\}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Ниже приведена <a href="#tab:bmtree_proc_groups">табл. 6.3</a>, в которой все процессы упорядочены по числу завершающих нулевых битов в их относительных номерах – упорядочены по значению верхней границы числа выполняемых операций приема данных.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Таблица 6.3.</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Количество завершающих нулевых битов в номере процесса</th>
+<th class="tableblock halign-left valign-top">Номера процессов</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">Корневой процесс</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\lfloor \log_2 p \rfloor\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(0\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">Внутренние узлы</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\lfloor \log_2 p \rfloor\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^{\lfloor \log_2 p \rfloor} + i \cdot 2^{\lfloor \log_2 p \rfloor+1}, \quad i = 0, 1, \ldots, \left\lfloor \frac{(p-1) \gg \lfloor \log_2 p \rfloor}{2} \right\rfloor - 1\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\lfloor \log_2 p \rfloor - 1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^{\lfloor \log_2 p \rfloor-1} + i \cdot 2^{\lfloor \log_2 p \rfloor}, \quad i = 0, 1, \ldots, \left\lfloor \frac{(p-1) \gg (\lfloor \log_2 p \rfloor-1)}{2} \right\rfloor - 1\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">\(\cdots\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^2 + i \cdot 2^3, \quad i = 0, 1, \ldots, \left\lfloor \frac{(p-1) \gg 2}{2} \right\rfloor - 1\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2^1 + i \cdot 2^2, \quad i = 0, 1, \ldots, \left\lfloor \frac{(p-1) \gg 1}{2} \right\rfloor - 1\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">Листовые узлы</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1 + i \cdot 2, \quad p-1, \quad i = 0, 1, \ldots, \left\lfloor \frac{p-1}{2} \right\rfloor - 1\)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Время выполнения алгоритма в этом случае также определяется временем работы корневого процесса. В модели LogP оно равно:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = m\lambda + \left\lfloor \log_2 P \right\rfloor \left( o + L + \max\{o + m\gamma, g\}\right) + o + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Время выполнения листовых процессов не отличается от выражения, полученного при рассмотрении предыдущего случая.</p>
+</div>
+<div class="paragraph">
+<p>Внутренние процессы c номерами больше или равными \(2^{\left\lfloor \log_2 p\right\rfloor}\) могут иметь время отличное от ранее полученных оценок. Выше мы рассмотрели причины этого – некоторым процессам может не хватать дочерних узлов и, как следствие, они будут выполняют меньше приемов данных и локальных редукций.</p>
+</div>
+<div id="fig:reduce_bmtree_logp_p22" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bmtree_logp_p22.svg" alt="reduce bmtree logp p22" width="48%">
+</div>
+<div class="title">Рис. 6.18. Пространственно-временная диаграмма в модели LogP выполнения алгоритма биномиального дерева для коммутативной операции: \(P = 22, root = 0\).</div>
+</div>
+<div class="paragraph">
+<p><strong>Выводы</strong>. Вычислительная нагрузка распределена по процессам не равномерно – операции локальной редукции выполняются только половиной процессов, корневым и внутренними узлами. Больше всего вычислительной нагрузки приходится на корневой процесс, он выполняет \(\log_2 p\) редукций. Обмены выполняются по параллельной схеме – на первом раунде параллельно выполняется \(p/2\) передач сообщений и локальных редукций. На каждом следующем раунде число параллельных обменов сокращается в двое, а если принять во внимание то, что некоторым процессам может не хватать дочерних улов, то число обменов сокращается больше чем в два раза, плюс константа. Наибольшим временем выполнения характеризуется корневой процесс, различные варианты его выбора не влияют на итоговое время выполнения алгоритма.</p>
+</div>
+<div class="paragraph">
+<p>Возможны различные схемы оптимизации использования памяти алгоритмом. Например, листовым процессам не требуется принимать данные, следовательно нет необходимости выделять память под временный буфер \(tempbuf\) и копировать \(sbuf\) в \(rbuf\).</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_левостороннее_дерево_обменов"><a class="anchor" href="#_левостороннее_дерево_обменов"></a>6.4.3. Левостороннее дерево обменов</h4>
+<div class="paragraph">
+<p>В рассмотренном алгоритме дерево обменов является правосторонним – дочерние узлы с большими степенями находятся правее своих сестринских узлов. Рассмотрим симметричный случай – алгоритм, реализующий обмены по <em>левостороннему дереву</em>.</p>
+</div>
+<div id="fig:reduce_bmtree_pow2_left_8" class="imageblock text-center">
+<div class="content">
+<img src="figures/bmtree_pow2_left_8.svg" alt="bmtree pow2 left 8" width="20%">
+</div>
+<div class="title">Рис. 6.19. Левостороннее биномиальное дерево из 8 узлов (стрелками показаны направления передачи данных).</div>
+</div>
+<div class="paragraph">
+<p>В левостороннем биномиальном дереве число число параллельно выполняемых обменов меньше чем в правостороннем дереве. На <a href="#fig:reduce_bmtree_pow2_left_8">рис. 6.19</a> приведен пример такого дерева для 8 процессов. Видно, что на первом раунде обменов параллельно выполняются всего две передачи между процессами 7–3 и 6–2. Время выполнения алгоритма в модели LogP равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = m\lambda + 6o + 3L + 3\max\{o+m\gamma, g\} + 3m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>В случае использования правостороннего биномиального дерева (<a href="#fig:reduce_bmtree_pow2_8">рис. 6.14</a>) требуется меньше времени на выполнение операции</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = m\lambda + 4o + 3L + 2\max\{o+m\gamma, g\} + m\gamma.\]
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_биномиального_дерева_для_некоммутативной_операции"><a class="anchor" href="#_алгоритм_биномиального_дерева_для_некоммутативной_операции"></a>6.5. Алгоритм биномиального дерева для некоммутативной операции</h3>
+<div class="sect3">
+<h4 id="_структура_дерева_обменов_2"><a class="anchor" href="#_структура_дерева_обменов_2"></a>6.5.1. Структура дерева обменов</h4>
+<div class="paragraph">
+<p>В данном алгоритме учитывается некоммутативность операции локальной редукции. Комбинирование данных выполнятся с учетом номеров процессов. В каждом внутреннем процессе \(rank\) правым операндом операции \(\otimes\) всегда являются данные, полученные от процесса с номером \(rank + 1\). Ниже приведен псевдокод алгоритма.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReduceBinomialNoncommutative(sbuf, rbuf, count, type, op, root, comm)
+  tempbuf = AllocMem(count * sizeof(type))
+  if rank != root then
+    rbuf = AllocMem(count * sizeof(type))
+  end if
+  Copy(sbuf, rbuf, count)                    // Копирование sbuf в rbuf
+  for (mask = 1; mask &lt; p; mask = mask * 2)
+    if rank &amp; mask = 0 then                  // Прием данных
+      peer = rank | mask
+      if peer &lt; p then
+        Recv(tempbuf, count, type, peer)
+        ReduceLocal(rbuf, tempbuf, count)    // tempbuf = rbuf &lt;op&gt; tempbuf
+        Copy(tempbuf, rbuf, count)           // Копирование tempbuf в rbuf
+      end if
+    else                                     // Передача данных
+      peer = rank &amp; (bitwise-not mask)
+      Send(rbuf, count, type, peer)
+      break                                  // Завершение цикла обменов
+    end if
+  end for
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Процессы реализуют обмены считая, что корневым является процесс с номером \(rank = 0\). Структура обменов в основном цикле идентична, обменам в алгоритме для случая коммутативной операции. После цикла обменов процесс 0 пересылает результат корневому процессу с номером \(root\).</p>
+</div>
+<div class="paragraph">
+<p>На каждом раунде обменов, после приема данных в буфер \(tempbuf\), процесс должен выполнить локальную редукцию вида:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[rbuf[i] = rbuf[i] \otimes tempbuf[i], \quad i = 0, 1, \ldots, count - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Однако, доступная в рамках стандарта MPI функция MPI_Reduce_local (процедура ReduceLocal) реализует схему, в которой ее второй операнд является вторым операндом в операции \(\otimes\) и приемником результата. Поэтому сперва вычисляется результат локальной редукции в буфере \(tempbuf\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[tempbuf[i] = rbuf[i] \otimes tempbuf[i], \quad i = 0, 1, \ldots, count - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Затем содержимое буфера \(tempbuf\) копируется в буфер \(rbuf\). Таким образом, результат редукции всегда находится в \(rbuf\).</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_анализ_эффективности_алгоритма_2"><a class="anchor" href="#_анализ_эффективности_алгоритма_2"></a>6.5.2. Анализ эффективности алгоритма</h4>
+<div class="paragraph">
+<p>Как было отмечено выше, структура дерева обменов подобна алгоритму для случая коммутативной операции. Время выполнения алгоритма определяется временем работы корневого процесса. На <a href="#fig:reduce_bmtree_logp_noncomm">рис. 6.20</a> приведен пример в модели LogP выполнения алгоритма биномиального дерева для числа процессов \(P=8\) и корневого процесса \(root = 6\). После выполнения трех приемов данных процесс 0 передает результат редукции корневому процессу 6.</p>
+</div>
+<div id="fig:reduce_bmtree_logp_noncomm" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bmtree_logp_noncomm.svg" alt="reduce bmtree logp noncomm" width="48%">
+</div>
+<div class="title">Рис. 6.20. Пространственно-временная диаграмма выполнения алгоритма биномиального дерева для некоммутативной операции (модель LogP: \(P = 8, root = 6\)).</div>
+</div>
+<div class="paragraph">
+<p><strong>Случай 1. Корневым является процесс с номером 0</strong>. Если количество \(P\) процессов является степенью числа 2, то время выполнения алгоритма равно</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = 2m\lambda + (\log_2 P - 1)(o + L +\max\{o+m\gamma + m\lambda, g\}) + 2o + L + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Если же количество процессов не является степенью двойки, то время работы алгоритма есть</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = 2m\lambda + \left\lfloor\log_2 P\right\rfloor(o + L +\max\{o+m\gamma + m\lambda, g\}) + o + L + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Случай 2. Корневым является процесс с положительным номером</strong>. В этом случае время выполнения корневого процесса с номером \(root &gt; 0\) складывается из времени выполнения процесса 0 и времени, требуемого на передачу результата операции от процесс 0 процессу \(root\). Здесь аналогично, если количество процессов – степень числа 2, то время работы корневого процесса</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = 2m\lambda + (\log_2 P - 1)(o + L +\max\{o+m\gamma + m\lambda, g\}) + 4o + 2L + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Если же количество процессов не является степенью двойки, то время работы алгоритма</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root}(m) = 2m\lambda + \left\lfloor\log_2 P\right\rfloor(o + L +\max\{o+m\gamma + m\lambda, g\}) + 3o + 2L + m\gamma.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Заметим, что накладные расходы на копирование буфера \(tempbuf\) в \(rbuf\) можно устранить, если не использовать функцию ReduceLocal, а сразу применять редукцию вида</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[rbuf[i] = rbuf[i] \otimes tempbuf[i], \quad i = 0, 1, \ldots, count - 1.\]
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Сложность алгоритма по памяти</strong>. Некорневые процессы создают в памяти по два буфера, \(tempbuf\) и \(rbuf\), длины \(count\) элементов каждый. Корневой процесс для приема данных использует один дополнительный буфер такой же длины. Отсюда сложность алгоритма по памяти каждого процесса есть \(O(count)\).</p>
+</div>
+<div class="paragraph">
+<p><strong>Выводы</strong>. Как и в алгоритме для коммутативной операции, вычислительная нагрузка в этом алгоритме распределена по процессам не равномерно – операции локальной редукции выполняются только половиной процессов, корневым и внутренними узлами. Больше всего вычислительной нагрузки приходится на корневой процесс. Наибольшим временем выполнения характеризуется корневой процесс, причем в качестве такового рекомендуется выбирать процесс 0. Это обусловлено тем, что итоговый результат операции формируется в процессе 0 и по окончанию фазы обменов передается корневому процессу.</p>
+</div>
+<div class="paragraph">
+<p>Аналогично здесь возможны различные схемы оптимизации использования памяти алгоритмом. Например, листовым процессам не требуется принимать данные, следовательно нет необходимости выделять память под временный буфер \(tempbuf\) и копировать \(sbuf\) в \(rbuf\).</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_алгоритм_бинарного_дерева_2"><a class="anchor" href="#_алгоритм_бинарного_дерева_2"></a>6.6. Алгоритм бинарного дерева</h3>
+<div class="paragraph">
+<p>Алгоритм организует процессы в сбалансированное по числу узлов бинарное дерево. Каждый процесс зная свой номер и число процессов определяет свое положение в дереве, а именно: номер родительского процесса, а также левого и правого дочерних узлов. В ходе выполнения операции данные принимаются от дочерних узлов и передаются родительскому процессу. Корнем дерева является процесс с номером \(p - 1\). После формирования итогового результата он передает данные процессу с номером \(root\). Такой подход обеспечивает поддержку некоммутативных операций редукции.</p>
+</div>
+<div class="paragraph">
+<p>Дерево формируется так, чтобы число узлов в левом и правом поддеревьях отличалось не более чем на единицу. Корнем дерева является процесс с номером \(p-1\). В правое поддерево корня распределяется \(\left\lfloor \frac{p}{2}\right\rfloor\) узлов, в левое поддерево: \(p - \left\lfloor \frac{p}{2}\right\rfloor - 1\). Таким образом, при четном \(p\) число процессов в правом поддереве на единицу больше числа процессов в левом поддереве. Левым дочерним процессом корня становится узел \(p - 2\), правым: \(\left\lfloor \frac{p}{2}\right\rfloor - 1\). Процедура распределения процессов продолжается рекурсивно для левого и правого поддеревьев. Если некоторому узлу назначен один дочерний элемент, то он становится его левым ребенком. На  <a href="#fig:reduce_bintree_inorder_p12">рис. 6.21</a> приведен пример построения дерева из \(p = 12\) узлов.</p>
+</div>
+<div id="fig:reduce_bintree_inorder_p12" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bintree_inorder_p12.svg" alt="reduce bintree inorder p12" width="60%">
+</div>
+<div class="title">Рис. 6.21. Сбалансированное по числу узлов бинарное дерево обменов (\(p = 12\), над узлами записано число процессов в поддереве, справа от узла – результат локальной редукции, \(a_i\) – буфер процесса \(i \in \{0, 1, \ldots, p - 1\}\)).</div>
+</div>
+<div class="paragraph">
+<p><em>Листовой процесс</em> отправляет свой буфер передачи родителю. Если он оказался корневым процессом, то выполняет прием конечного результата от процесса \(p - 1\).</p>
+</div>
+<div class="paragraph">
+<p><em>Процесс</em> \(p - 1\) принимает результат от левого и правого дочерних процессов и выполняет локальные редукции. Если процесс \(p - 1\) является корнем операции (\(root = p - 1\)), то результат формируется в буфере \(rbuf\), память для него выделена пользователем. Если же процесс \(p - 1\) не является корнем, то он выделяет память для буфера \(rbuf\), формирует в нем результат и передает его корневому процессу.</p>
+</div>
+<div class="paragraph">
+<p><em>Внутренний процесс</em> принимает сообщение от левого дочернего узла и выполняет локальные редукции. Если у него имеется правый дочерний процесс, аналогично выполняется прием сообщения и локальная редукция. Результат редукции передается родительскому процессу.</p>
+</div>
+<div class="paragraph">
+<p>После выполнения фазы обменов корневой процесс \(root\) принимает результат от процесса \(p-1\).</p>
+</div>
+<div class="paragraph">
+<p>В описании алгоритма используется функция NodePosition, которая определяет положение процесса в дереве – номера левого и правого дочерних узлов и номер родителя. Процедура ReduceLeftRight вычисляет результат локальной редукции для нелистового процесса.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">algorithm ReduceBinaryTree(sbuf, rbuf, count, type, op, root, comm)
+  (parent, left, right) = NodePosition(p, rank)
+  if left &lt; 0 and right &lt; 0 then            // Листовой процесс
+    Send(sbuf, count, type, parent)
+  else
+    tempbuf = AllocMem(count * sizeof(type))
+    if rank = p - 1 then
+      if root = p - 1 then                  // Корневой процесс
+        ReduceLeftRight(sbuf, rbuf, tempbuf, left, right, root, type)
+      else
+        rbuf = AllocMem(count * sizeof(type))
+        ReduceLeftRight(sbuf, rbuf, tempbuf, left, right, root, type)
+        Send(rbuf, count, type, root)             // Передача результата корню
+      end if
+    else
+      if rank = root then
+        ReduceLeftRight(sbuf, rbuf, tempbuf, left, right, root, type)
+        Send(rbuf, count, type, parent)           // Передача результата родителю
+      else
+        rbuf = AllocMem(count * sizeof(type))
+        ReduceLeftRight(sbuf, rbuf, tempbuf, left, right, root, type)
+        Send(rbuf, count, type, parent)           // Передача результата родителю
+      end if
+    end if
+  end if
+  if rank = root and root != p - 1 then
+    Recv(rbuf, count, type, p - 1)
+  end if
+end algorithm
+
+algorithm ReduceLeftRight(sbuf, rbuf, tempbuf, left, right, root, type)
+  Copy(sbuf, rbuf, count)
+  Recv(tempbuf, count, type, left)
+  ReduceLocal(tempbuf, rbuf, count)
+  if right &gt;= 0 then
+    Recv(tempbuf, count, type, right)
+    ReduceLocal(tempbuf, rbuf, count)   // rbuf = right &lt;op&gt; (left &lt;op&gt; a[rank])
+  end if
+end algorithm
+
+algorithm NodePosition(p, root, rank)
+  // Определение положения процесса в бинарном дереве
+  left = right = parent = -1
+  size = p                        // Число узлов в поддереве
+  node = size - 1                 // Номер корня поддерева
+  while true do
+    rsize = floor(size / 2)       // Число узлов в правом поддереве
+    lsize = size - rsize - 1      // Число узлов в левом поддереве
+    left = right = -1
+    if size &gt; 1 then
+      left = node - 1
+      if size &gt; 2 then
+        right = node - lsize - 1
+      end if
+    end if
+    if rank = node then
+      break                       // Узел найден
+    end if
+    parent = node
+    if rank &gt; right then
+      node = left                 // Узел в левом поддереве
+      size = lsize
+    else
+      node = right                // Узел в правом поддереве
+      size = rsize
+    end if
+  end while
+  return (parent, left, right)
+end algorithm</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Рассмотрим случай \(root = P - 1\). На <a href="#fig:reduce_bintree_inorder_p16">рис. 6.22</a> приведен пример бинарного дерева обменов для 16 процессов, а на <a href="#fig:reduce_bintree_inorder_p16_logp">рис. 6.23</a> соответствующая ему в модели LogP диаграмма выполнения алгоритма. Время выполнения алгоритма определяется самым левым путем от корня до крайнего внутреннего узла. В рассматриваемом примере – левый путь от процесса 15 до процесса 13. Учитывая время \(m\lambda\) копирования буфера процессом 13 и время \(m\gamma\) выполнения локальных редукций запишем время выполнения алгоритма (корневого процесса 15):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{15} = \max\{o+L, m\lambda\} + 3(\max\{o+m\gamma, g\} + o + m\gamma) + 2(o + L).\]
+</div>
+</div>
+<div id="fig:reduce_bintree_inorder_p16" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bintree_inorder_p16.svg" alt="reduce bintree inorder p16" width="40%">
+</div>
+<div class="title">Рис. 6.22. Бинарное дерево редукции для 16 процессов.</div>
+</div>
+<div id="fig:reduce_bintree_inorder_p16_logp" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_bintree_inorder_p16_logp.svg" alt="reduce bintree inorder p16 logp" width="60%">
+</div>
+<div class="title">Рис. 6.23. Пространственно-временная диаграмма выполнения в модели LogP алгоритма бинарного дерева (\(P = 16, root = 15\)).</div>
+</div>
+<div class="paragraph">
+<p>В общем случае при \(root = P - 1\) время выполнения алгоритма равно (при \(P &gt; 4\)):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+  t_{P-1} &amp;= \max\{o+L, m\lambda\} + \left(\left\lfloor\log_2 P\right\rfloor\right)(\max\{o+m\gamma, g\} + o + m\gamma) + \\
+          &amp;\quad + \left(\left\lfloor\log_2 P\right\rfloor - 1\right)(o + L).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Если корневым является процесс отличный от \(P - 1\), то время выполнения алгоритма увеличится на время \(2o + L\) передачи результата от процесса \(P - 1\) корневому \(root\). Запишем время работы алгоритма для \(root \neq P - 1\):</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[t_{root} = t_{P - 1} + 2o + L.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Заметим, что в полученном выражении мы не учли время на выполнения функции NodePosition. Ее вычислительная сложность в худшем случае есть \(O(\log P)\). Такое число операций выполняют листовые узлы при поиске своих позиций в дереве. Как правило, процессы один раз обращаются к функции NodePosition, например при создании коммуникатора MPI или первом вызове функции <code>MPI_Reduce</code>. При всех последующих обращениях используют ранее вычисленные значения \(parent\), \(left\) и \(right\).</p>
+</div>
+<div class="paragraph">
+<p>Обозначим через \(\lfloor \log_2 P\rfloor \delta\) число операций, необходимых для определения позиции листового процесса в дереве обменов. Очевидно, что родительский процесс листа выполняет \((\lfloor \log_2 P\rfloor - 1) \delta\) операций для поиска своей позиции. Учитывая последнее, запишем время работы процесса \(P-1\).</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+  t_{P-1} &amp;= \max\{\lfloor \log_2 P\rfloor \delta + o+L, (\lfloor \log_2 P\rfloor - 1) \delta  + m\lambda\} +\\
+          &amp;\quad+ \left(\left\lfloor\log_2 P\right\rfloor\right)(\max\{o+m\gamma, g\} + o + m\gamma) + \\
+          &amp;\quad + \left(\left\lfloor\log_2 P\right\rfloor - 1\right)(o + L).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Сложность по памяти. Степень парралелизма. Выбор root.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="reduce_rabenseifner"><a class="anchor" href="#reduce_rabenseifner"></a>6.7. Алгоритм Рабенсейфнера</h3>
+<div class="paragraph">
+<p>В случае сообщений больших размеров их передача и локальные редукции могут занимать значительное время. В древовидных алгоритмах локальные редукции всегда выполняются над полными сообщениями из \(count\) элементов и на каждом шаге часть процессов выбывает из обменов, что не обеспечивает использования потенциальных возможностей доступных процессоров как для обменов, так и для параллельного выполнения редукций. Таким образом, время затрачиваемое на выполнения локальных редукций в древовидных алгоритмах не зависит от числа процессов.</p>
+</div>
+<div class="paragraph">
+<p>Основная идея алгоритмов Р. Рабенсейфнера (R. Rabenseifner) <a href="#bib-MyReduce97">[64]</a>,<a href="#bib-rabenseifner2004-cray-x1">[65]</a>,<a href="#bib-rajeev2005-coll-mpich">[26]</a> – сократить время реализации локальных редукции за счет их распараллеливания, другими словами, обеспечить сокращение времени выполнения локальных редукций с увеличением числа процессов.</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм состоит из двух шагов – выполнение операции Reduce-scatter, за которой следует сборка результата операцией Gather в корневом процессе. Операция Readuce-scatter реализуется алгоритмом рекурсивного удваивания (recursive distance doubling), на каждом из \(O(\log p)\) шагов которого размер сообщения уменьшается в два раза (recursive vector halving). Операция Gather реализуется алгоритмом биномиального дерева.</p>
+</div>
+<div class="paragraph">
+<p>Выполнение алгоритмов рекурсивного удваивания и биномиального дерева без дополнительных накладных расходов требует числа процессов равного степени двойки. Поэтому на первом шаге алгоритма число процессов \(p\) округляется до ближайшей к нему снизу степени числа два \(p' = 2^{\lfloor\log_2 p\rfloor}\).</p>
+</div>
+<div class="paragraph">
+<p>Алгоритм Р. Рабенсейфнера применим только для коммутативных бинарных операций и больших сообщений таких, что:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[count \ge 2^{\lfloor\log_2 p\rfloor}.\]
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Шаг 1. Переход к числу процессов, равному степени двойки</strong>. Из участия в работе алгоритма исключается \(r\) процессов</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[r = p - p',\]
+</div>
+</div>
+<div class="paragraph">
+<p>где \(p' = 2^{\left\lfloor\log_2 p\right\rfloor}\) – ближайшая снизу к числу \(p\) степень двойки.</p>
+</div>
+<div class="paragraph">
+<p>Из работы алгоритма выбывают первые \(r\) процессов с нечетными номерами \(1, 3, \ldots, 2r - 1\), которые предварительно реализуют частичную редукцию своих сообщений с сообщениями первых \(r\) процессов с четными номерами \(0, 2, \ldots, 2r-2\).</p>
+</div>
+<div class="paragraph">
+<p>Каждый четный процесс \(i\) передает своему соседу с номером \(i + 1\) правую половину своего сообщения из \(count - count/2\) элементов, и принимает левую половину сообщения соседа из \(count/2\) элементов. Процессы выполняют локальную редукцию: четные процессы для левых половин, нечетные – для правых. Результат частичной редукции, правую половину сообщения, нечетные процессы передают четному соседнем процессу. Таким образом, четные процессы будут содержать результат редукции двух процессов \(i\) и \(i + 1\).</p>
+</div>
+<div class="paragraph">
+<p>Первые четные \(r\) процессов и оставшиеся \(p - 2r\) получают новые номера \(0, 1, \ldots, p'-1\). Их количество равно степени числа два \(p' = 2^{\left\lfloor\log_2 p\right\rfloor}\). На <a href="#fig:reduce_raben">рис. 6.24</a> приведен пример реализации основных шагов алгоритма.</p>
+</div>
+<div class="paragraph">
+<p>Заметим, что данный шаг алгоритма может быть реализован иначе – нечетные процессы передают все свое сообщение четным, которые реализуют локальную редукцию для буферов из \(count\) элементов.</p>
+</div>
+<div id="fig:reduce_raben" class="imageblock text-center">
+<div class="content">
+<img src="figures/reduce_raben.svg" alt="reduce raben" width="90%">
+</div>
+<div class="title">Рис. 6.24. Пример реализации трех этапов алгоритма Р. Рабенсейфнера для корневой редукции: \(p = 13\), \(p'=8\), \(r=p-p'=5\), \(root = 0\) (в квадратных скобках показ диапазон индексов элементов буфера; нижним индексом показаны номера процессов, результаты редукции которых содержатся в буфере).</div>
+</div>
+<div class="paragraph">
+<p><strong>Шаг 2. Reduce-scatter</strong>. На втором шаге \(p' = 2^{\left\lfloor\log_2 p\right\rfloor}\) процессов выполняют операцию Reduce-scatter алгоритмом рекурсивного удваивания (recursive doubling), на каждом из \(\log_2 p'\) шагов которого выполняется уменьшение в два раза размера передаваемого сообщения, а расстояние между взаимодействующими процессами увеличивается в два раза. Непрерывную часть элементов сообщения, обрабатываемую на текущем шаге, будем называть <em>окном</em> (window). На первом шаге окно включает все \(count\) элементов сообщения. Процессы, находящиеся на расстоянии 1, обмениваются своими половинами текущего окна. Процесс с меньшим номером передает свою правую половину окна из \(count - count / 2\) элементов и принимает во временный буфер левую половину окна соседа, включающую \(count / 2\) элементов. Аналогично, парный процесс с большим номером передает свою левую половину окна из \(count / 2\) элементов и принимает во временный буфер правую половину окна соседа, включающую \(count - count / 2\) элементов. Оба процесса выполняют редукции над принятыми половинами. На следующем шаге текущим окном становится принятая половина сообщения, над которой выполнена локальная редукция (vector halving). По окончанию шага \(\log_2 p'\) каждый процесс будет содержать порядка \(O(1/p')\) итогового результата редукции.</p>
+</div>
+<div class="paragraph">
+<p><strong>Шаг 3. Gather</strong>. На данном шаге результаты частичной редукции собираются в корневом процессе операцией Gather. В обменах участвуют \(p' = 2^{\left\lfloor\log_2 p\right\rfloor}\) процессов. Для соблюдения корректной последовательности размещения блоков в памяти корневого процесса обмены выполняются в обратном порядке относительно предыдущего шага Reduce-scatter. Сборка реализуется алгоритмом биномиального дерева.</p>
+</div>
+<div class="paragraph">
+<p>Результат Reduce-scatter сформирован в предположении, что корневым является процесс с номером 0. Если корневым является нечетный процесс, исключенный на первом этапе (\(root &lt; 2r\)), то процесс 0 передает ему свое сообщение с результатом частичной редукции. Если корневым является четный процесс с номером меньше \(2r\), то его номер заменяется на \(root / 2\) в соответсвии с нумерацией введенной на шаге 1. Если номер корневого процесса больше или равен \(2r\), его номер заменяется на \(root - r\). После установления корневого процесса реализуется передача результатов в корневой процесс по алгоритму биномиального дерева, на каждом из \(\log_2 p'\) шагов которого размер передаваемого блока увеличивается в два раза.</p>
+</div>
+<div class="paragraph">
+<p>Фаза Gather может быть реализована алгоритмом попарных обменов (аналогично шагу 2), в котором взаимный обмен (sendrecv) блоками заменяется на передачу из одного процесса своего блока парному процессу.</p>
+</div>
+<div class="paragraph">
+<p>Основная проблема алгоритма – неэффективная загрузка процессов при их числе не равном степени двойки. В худшем случае, при числе процессов \(p = 2^k - 1\), почти половина процессов (\(2^{k-1} - 1\)) выбывает из участия в работе алгоритма на шаге 1.</p>
+</div>
+<div class="paragraph">
+<p>В работе <a href="#bib-rajeev2005-coll-mpich">[26]</a> предложен алгоритм бинарных блоков (binary blocks) для корневой редукции. Суть его заключается в разбиении заданного числа \(p\) процессов на группы, включающие число процессов равное, степени двойки. Последнее реализуется в соответсвии с двоичным представлением числа \(p\). На пример, при \(p = 13 = 1101_2\) будут образованы группы из 8, 4 и 1 процессов. В каждой группе реализуется шаг Reduce-scatter, после чего результаты групп объединяются.</p>
+</div>
+<div class="paragraph">
+<p>Все процессы, отличные от корневого, создают в памяти два буфера \(tempbuf\) и \(recvbuf\) из \(count\) элементов заданного типа. В корневом процессе \(root\) буфер \(recbvuf\) задан пользователем, поэтому память выделяется только для вспомогательного массива \(tempbuf\).</p>
+</div>
+<div class="paragraph">
+<p>Перед выполнением основных шагов алгоритма буфер отправки сообщения \(sendbuf\) копируется в \(recvbuf\).</p>
 </div>
 </div>
 </div>
@@ -3234,7 +5788,7 @@ end algorithm</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-10-19 17:25:47 +0700
+Last updated 2026-12-23 20:44:13 +0700
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
